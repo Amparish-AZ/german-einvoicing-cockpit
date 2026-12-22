@@ -1,7 +1,8 @@
 # German E-Invoicing Cockpit
 
 Checks German B2B invoices, explains every problem in German and English, and exports valid invoices as
-XRechnung 3.0. Built with SAP CAP, OData V4 and Fiori elements. It runs on a laptop without an SAP system.
+XRechnung 3.0. Built with SAP CAP, OData V4 and Fiori elements. The invoice rules also exist as ABAP classes with
+ABAP Unit tests. Everything runs on a laptop without an SAP system.
 
 > Learning demo with invented data. Not for productive use, and not tax advice.
 
@@ -34,9 +35,10 @@ The data lives in memory, so every start begins with the same 17 sample invoices
 | --- | --- |
 | `npm test` | Tests every rule, the amounts and the running service |
 | `npm run kosit` | Exports 12 invoices and has the official KoSIT validator check them (needs Java 11 or newer) |
+| `npm run abap` | Checks the ABAP syntax, runs the 24 ABAP Unit tests, and compares ABAP with JavaScript (needs git) |
 | `npm run samples` | Rebuilds `samples/invoices.json` from the XML files |
 
-GitHub runs the first two on every push.
+GitHub runs the first three on every push.
 
 ## How it is built
 
@@ -46,10 +48,21 @@ srv/cockpit-service The OData service: status logic and actions
 srv/lib/rules       The rules. They know nothing about the database or the screens
 srv/lib/xrechnung   Writes the XML
 db/schema.cds       The data model
+abap/src            The same rules as ABAP classes, with ABAP Unit tests
 samples             17 invoices: one correct, 16 with one deliberate mistake each
 ```
 
 New here? Read the [code walkthrough](docs/WALKTHROUGH.md).
+
+## The rules in ABAP
+
+`abap/src` holds the same rules as ABAP classes. They pass the abaplint syntax check for ABAP Cloud.
+
+There is no SAP system behind this project. The open-source [abaplint transpiler](https://github.com/abaplint/transpiler)
+translates the ABAP code to JavaScript, and Node.js runs its ABAP Unit tests. A second test sends the 17 samples, one
+mistake per rule and 300 random invoices to both versions. Both must return the same messages.
+
+This is a good check, but not the same as a real SAP system. The classes have **not yet** been activated on one.
 
 **Two decisions worth knowing**
 
@@ -67,4 +80,5 @@ New here? Read the [code walkthrough](docs/WALKTHROUGH.md).
 
 ## Next
 
-The rules will be rewritten as ABAP classes with ABAP Unit tests, then the app as an ABAP RAP app.
+Build the app as an ABAP RAP app on top of these classes, once an SAP system is available. The message texts then move
+from the code into a message class, so that they can be translated the SAP way.

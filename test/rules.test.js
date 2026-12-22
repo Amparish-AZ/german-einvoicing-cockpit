@@ -3,50 +3,10 @@ const { test, describe } = require('node:test')
 const assert = require('node:assert/strict')
 const { validate, rules } = require('../srv/lib/rule-engine')
 const samples = require('../samples/invoices.json')
+const mistakes = require('./mistakes')
 
 const valid = () => structuredClone(samples[0])
 const ids = result => result.messages.map(message => message.ruleId)
-
-// rule ID -> how to break the valid invoice
-const mistakes = {
-  'BR-03': i => { i.issueDate = null },
-  'BR-CO-25': i => { i.dueDate = null },
-  'BR-DE-15': i => { i.buyerReference = '   ' }, // only spaces count as empty
-  'BR-DE-1': i => { i.seller.iban = null },
-  'BR-06': i => { i.seller.name = '' },
-  'BR-DE-3': i => { i.seller.city = null },
-  'BR-DE-4': i => { i.seller.postalCode = null },
-  'PEPPOL-EN16931-R020': i => { i.seller.endpointId = null },
-  'BR-DE-16': i => { i.seller.vatId = null },
-  'BR-DE-2': i => { i.seller.contactName = i.seller.contactPhone = i.seller.contactEmail = null },
-  'BR-DE-5': i => { i.seller.contactName = null },
-  'BR-DE-6': i => { i.seller.contactPhone = null },
-  'BR-DE-7': i => { i.seller.contactEmail = null },
-  'BR-07': i => { i.buyer.name = null },
-  'BR-DE-8': i => { i.buyer.city = null },
-  'BR-DE-9': i => { i.buyer.postalCode = null },
-  'PEPPOL-EN16931-R010': i => { i.buyer.endpointId = null },
-  'BR-16': i => { i.lines = [] },
-  'BR-22': i => { i.lines[0].quantity = null },
-  'BR-25': i => { i.lines[0].description = ' ' },
-  'BR-26': i => { i.lines[0].unitPrice = null },
-  'BR-27': i => { i.lines[0].unitPrice = '-1' },
-  'PEPPOL-EN16931-R120': i => { i.lines[0].netAmount = '999.99' },
-  'BR-CO-10': i => { i.netTotal = '1200.01' },
-  'BR-DE-14': i => { i.vatTotals[0].vatRate = null },
-  'BR-S-08': i => { i.vatTotals[0].netAmount = '999.00' },
-  'BR-CO-17': i => { i.vatTotals[0].vatAmount = '190.01' },
-  'BR-CO-14': i => { i.vatTotal = '204.01' },
-  'BR-CO-15': i => { i.grossTotal = '1404.01' },
-  'BR-CO-09': i => { i.buyer.vatId = '123456789' },
-  'BR-DE-19': i => { i.seller.iban = 'DE02120300000000202052' },
-  'BR-DE-26': i => { i.typeCode = '384' },
-  'ZDE-01': i => { i.deliveryDate = null },
-  'ZDE-02': i => { i.lines[0].vatRate = '16' },
-  'ZDE-03': i => { i.invoiceNo = null },
-  'ZDE-04': i => { i.buyer.country = 'AT' },
-  'ZDE-05': i => { i.buyer.street = null }
-}
 
 test('the valid invoice is Ready and has no messages', () => {
   assert.deepEqual(validate(valid()), { status: 'READY', messages: [] })

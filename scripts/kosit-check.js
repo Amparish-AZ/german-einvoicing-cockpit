@@ -12,7 +12,7 @@ const samples = require('../samples/invoices.json')
 
 const root = path.join(__dirname, '..')
 const kosit = path.join(root, '.kosit')
-const out = path.join(root, 'out')
+const out = path.join(root, 'out', 'kosit')
 const DOWNLOADS = {
   validator: {
     file: 'validator-1.6.3-standalone.jar',
@@ -97,7 +97,7 @@ async function main() {
   }
   if (rejected) {
     if (!fs.readdirSync(path.join(out, 'reports')).length) console.error(java.stderr)
-    throw new Error(`${rejected} of ${ready.length} files were rejected. See out/reports/.`)
+    throw new Error(`${rejected} of ${ready.length} files were rejected. See out/kosit/reports/.`)
   }
   console.log(`\nThe official validator accepted all ${ready.length} files.`)
 }

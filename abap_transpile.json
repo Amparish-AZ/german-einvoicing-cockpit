@@ -1,0 +1,9 @@
+{
+  "input_folder": ["abap/src", "abap/test"],
+  "output_folder": "out/abap",
+  "libs": [
+    { "url": "https://github.com/open-abap/open-abap-core", "ref": "b76f0dd483b250152f13ee047311e08a1d290a7a" }
+  ],
+  "write_unit_tests": true,
+  "options": { "ignoreSyntaxCheck": false, "addFilenames": true, "addCommonJS": true, "unknownTypes": "runtimeError" }
+}

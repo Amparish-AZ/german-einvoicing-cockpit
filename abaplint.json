@@ -1,0 +1,19 @@
+{
+  "global": { "files": "/abap/src/**/*.*", "skipGeneratedGatewayClasses": true },
+  "syntax": { "version": "Cloud", "errorNamespace": "^(Z|Y)" },
+  "rules": {
+    "parser_error": true,
+    "check_syntax": true,
+    "unknown_types": true,
+    "cloud_types": true,
+    "strict_sql": true,
+    "obsolete_statement": true,
+    "unused_variables": true,
+    "unused_methods": true,
+    "unused_types": true,
+    "line_length": { "length": 200 },
+    "indentation": true,
+    "keyword_case": true,
+    "abapdoc": false
+  }
+}

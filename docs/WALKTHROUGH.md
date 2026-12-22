@@ -1,7 +1,7 @@
 # Code walkthrough
 
 Read the files in this order. Each step names one idea to learn and one question to answer aloud.
-If you can answer all seven, you can explain this project in an interview.
+If you can answer all eight, you can explain this project in an interview.
 
 ## 1. The data model: `db/schema.cds`
 
@@ -36,7 +36,7 @@ An empty list means everything is fine. The engine runs all rules and collects t
 - `plausibility.js`: IBAN, VAT ID and our own `ZDE` rules.
 
 The rules never read the database. The one fact they need from it, "is this number taken?", is passed in as `context`.
-That is why they can be tested in milliseconds, and why they can move to ABAP later.
+That is why they can be tested in milliseconds, and why the same rules could be written in ABAP (step 8).
 
 **Learn:** a *pure function* gives the same result for the same input and changes nothing else.
 **Question:** how would you add a rule that the due date must not be before the issue date?
@@ -82,10 +82,36 @@ There is almost no screen code. The annotations describe **what** to show, and F
 
 The same annotations exist in ABAP RAP, so this knowledge carries over to stage 3.
 
+## 8. The rules in ABAP: `abap/src/`
+
+Read the files in this order. Compare each one with its JavaScript twin.
+
+| ABAP | JavaScript | What it does |
+| --- | --- | --- |
+| `zif_einv_types` | the invoice object | Data types of an invoice and of a message |
+| `zcl_einv_validator` | `rule-engine.js` | Runs all rules and sets the status |
+| `zif_einv_rule` | the `check` function | The interface: what every rule class must offer |
+| `zcl_einv_rules_required`, `_amounts`, `_plausible` | `rules/*.js` | The rules |
+| `zcl_einv_amounts`, `zcl_einv_iban` | `amounts.js`, `iban.js` | Money and IBAN |
+
+- `zif_` is an interface and `zcl_` a class. The `z` marks customer code, so it never collides with SAP's own names.
+- Type `p` calculates with exact decimals. JavaScript needs a library for that.
+- ABAP has no `null`: an empty number is 0. That is why the types have fields such as `has_unit_price`.
+  A free item (price 0) is allowed, a forgotten price is not.
+- `*.testclasses.abap` holds the ABAP Unit tests. `setup` builds a correct invoice before every test, and each test
+  breaks one thing.
+
+Run `npm run abap`. It translates the ABAP code to JavaScript, because this project has no SAP system.
+
+**Learn:** the validator only knows the interface, not the rule classes behind it. This is called polymorphism.
+**Question:** what must change if you add a fourth rule class?
+*Only one line in the constructor of `zcl_einv_validator`.*
+
 ## Your turn
 
 These changes are small, and they make the project yours:
 
-1. Add the rule "due date is not before issue date" as `ZDE-06`, in both languages, with a test in `test/rules.test.js`.
+1. Add the rule "due date is not before issue date" as `ZDE-06`, in both languages, with a mistake in `test/mistakes.js`.
+   Then `npm run abap` fails, because the ABAP version does not know the rule yet. Add it there too.
 2. Add the unit "Set" (code `SET`) to the model and the two `Units` files.
 3. Show the net total in the invoice list.
