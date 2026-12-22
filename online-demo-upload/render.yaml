@@ -1,0 +1,16 @@
+# Settings for a free public demo on https://render.com (see "Online demo" in the README).
+services:
+  - type: web
+    name: german-einvoicing-cockpit
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: PUBLIC_DEMO
+        value: 'true'

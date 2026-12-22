@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>German E-Invoicing Cockpit</title>
+  <style>
+    body { margin: 0; font: 1rem/1.5 system-ui, sans-serif; color: #1d2d3e; background: #f5f6f7; }
+    main { max-width: 42rem; margin: 0 auto; padding: 3rem 1.25rem; }
+    h1 { margin: 0 0 .5rem; line-height: 1.2; }
+    .buttons { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0; }
+    .buttons a { padding: .6rem 1.1rem; border: 1px solid #0064d9; border-radius: .5rem; color: #0064d9; text-decoration: none; }
+    .buttons a:first-child { background: #0064d9; color: #fff; }
+    button { padding: .3rem .8rem; border: 1px solid #0064d9; border-radius: .5rem; color: #0064d9; background: #fff; font: inherit; cursor: pointer; }
+    .note { padding: .75rem 1rem; border-left: 4px solid #e76500; background: #fff; }
+    a { color: #0064d9; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>German E-Invoicing Cockpit</h1>
+  <p>Checks German B2B invoices, explains every problem in German and English, and exports valid invoices as
+    XRechnung 3.0. Built with SAP CAP, OData V4 and Fiori elements.</p>
+
+  <div class="buttons">
+    <a href="invoices/webapp/index.html?sap-language=en">Open in English</a>
+    <a href="invoices/webapp/index.html?sap-language=de" lang="de">Auf Deutsch öffnen</a>
+  </div>
+
+  <h2>Try it in one minute</h2>
+  <ol>
+    <li>Open invoice <strong>RE-2027-0013</strong> and choose <strong>Check</strong>. The phone number is missing.</li>
+    <li>Choose <strong>Edit</strong>, enter a phone number under <em>Contact and Payment</em>, and <strong>Save</strong>.</li>
+    <li>Choose <strong>Check</strong> again, then <strong>Export XRechnung</strong>.</li>
+  </ol>
+  <p>Has another visitor already changed this invoice?
+    <button id="reset" type="button">Reset the sample invoices</button> <span id="reset-result" role="status"></span></p>
+
+  <p class="note"><strong>Learning demo with invented data.</strong> Not for productive use, and not tax advice. All
+    visitors share the same invoices, and the data is reset regularly. Please do not enter real names or bank details.<br>
+    <span lang="de"><strong>Lerndemo mit erfundenen Daten.</strong> Bitte keine echten Namen oder Bankdaten eingeben.</span></p>
+
+  <p><a href="https://github.com/Amparish-AZ/german-einvoicing-cockpit">Source code on GitHub</a></p>
+</main>
+<script>
+  document.getElementById('reset').addEventListener('click', async () => {
+    const result = document.getElementById('reset-result')
+    result.textContent = 'Resetting …'
+    try {
+      const response = await fetch('odata/v4/cockpit/resetDemoData', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}'
+      })
+      if (!response.ok) throw new Error(response.status)
+      result.textContent = 'Done. All 17 invoices are fresh.'
+    } catch {
+      result.textContent = 'That did not work. Please try again in a minute.'
+    }
+  })
+</script>
+</body>
+</html>
