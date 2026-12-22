@@ -17,20 +17,21 @@ npm install
 npm start
 ```
 
-Then open <http://localhost:4004> and choose English or German.
-
-Choose the demo, and you get your own copy of 17 sample invoices. The data lives in memory, so it is gone when you stop
+Then open <http://localhost:4004> and choose **Start the 2-minute demo**. You get your own copy of 17 sample invoices. The data lives in memory, so it is gone when you stop
 the app. See *Permanent database* to keep it.
 
 ## Try it: fix a broken invoice
 
-1. Open invoice `RE-2027-0013` and choose **Check**. The message says the phone number is missing.
+The demo opens a broken invoice, and a guide at the top says what to do next. It puts a blue frame around the right button
+and the field to correct. **Hide guide** turns it off. These are the steps:
+
+1. In invoice `RE-2027-0013`, choose **Check**. The message says the phone number is missing.
 2. Choose **Edit**, enter a phone number under *Contact and Payment*, and **Save**. The status is *New* again.
-3. Choose **Check**, then **Export XRechnung**. Download the file under *XRechnung File*.
+3. Choose **Check**, then **Export XRechnung**. Choose **Download the e-invoice** in the guide.
 4. The invoice is now locked. **Create Correction** makes a new invoice that refers to the original.
 5. *History* shows who did what and when, with the old and the new value of every changed field.
 6. Choose **Import XRechnung** and pick a file from `samples/xml`. The app reads it and checks it at once.
-7. Switch to **Auditor** at the top. An auditor can read everything and change nothing.
+7. Choose **View as Auditor** at the top. An auditor can read everything and change nothing.
 
 ## Tests
 
@@ -83,7 +84,7 @@ To run the service tests on PostgreSQL, set `DATABASE_URL` to an **empty test da
 ## How it is built
 
 ```
-app/index.html      The start page. app/start holds its script and the bar above the screens
+app/index.html      The start page. app/start holds its script, the bar and the guide above the screens
 app/invoices        Screens. annotations.cds describes them; Fiori elements builds the pages
 srv/cockpit-service The OData service: status logic and actions
 srv/web             Sign-in, sessions, workspaces and the database connection

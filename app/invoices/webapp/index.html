@@ -15,16 +15,23 @@
     data-sap-ui-on-init="module:sap/ui/core/ComponentSupport"
     data-sap-ui-frame-options="trusted"></script>
   <script src="/start/bar.js" defer></script>
+  <script src="/start/guide.js" defer></script>
 </head>
-<body class="sapUiBody sapUiSizeCompact app" id="content">
+<body class="sapUiBody sapUiSizeCompact" id="content">
+<div class="app">
   <header class="bar">
     <a href="/">E-Rechnung Cockpit</a>
     <span id="who"></span>
     <button id="switch-role" type="button" hidden></button>
+    <button id="toggle-guide" type="button"></button>
     <button id="switch-language" type="button"></button>
     <button id="logout" type="button"></button>
   </header>
-  <div class="screens" data-sap-ui-component data-name="erechnung.cockpit" data-id="container"
-    data-settings='{ "id": "erechnung.cockpit" }' data-height="100%"></div>
+  <section id="guide" class="guide" aria-live="polite" hidden></section>
+  <div class="screens">
+    <div data-sap-ui-component data-name="erechnung.cockpit" data-id="container"
+      data-settings='{ "id": "erechnung.cockpit" }' data-height="100%" class="screen"></div>
+  </div>
+</div>
 </body>
 </html>
