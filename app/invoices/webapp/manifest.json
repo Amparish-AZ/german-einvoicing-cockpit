@@ -1,0 +1,65 @@
+{
+  "_version": "1.65.0",
+  "sap.app": {
+    "id": "erechnung.cockpit",
+    "type": "application",
+    "i18n": { "bundleUrl": "i18n/i18n.properties", "supportedLocales": ["", "de"], "fallbackLocale": "" },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": { "version": "1.0.0" },
+    "dataSources": {
+      "mainService": { "uri": "/odata/v4/cockpit/", "type": "OData", "settings": { "odataVersion": "4.0" } }
+    }
+  },
+  "sap.ui": { "technology": "UI5", "deviceTypes": { "desktop": true, "tablet": true, "phone": true } },
+  "sap.ui5": {
+    "flexEnabled": false,
+    "dependencies": { "minUI5Version": "1.136.0", "libs": { "sap.m": {}, "sap.ui.core": {}, "sap.fe.templates": {} } },
+    "contentDensities": { "compact": true, "cozy": true },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": { "bundleName": "erechnung.cockpit.i18n.i18n", "supportedLocales": ["", "de"], "fallbackLocale": "" }
+      },
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": { "operationMode": "Server", "autoExpandSelect": true, "earlyRequests": true }
+      }
+    },
+    "routing": {
+      "routes": [
+        { "name": "InvoicesList", "pattern": ":?query:", "target": "InvoicesList" },
+        { "name": "InvoicesDetails", "pattern": "Invoices({key}):?query:", "target": "InvoicesDetails" }
+      ],
+      "targets": {
+        "InvoicesList": {
+          "type": "Component", "id": "InvoicesList", "name": "sap.fe.templates.ListReport",
+          "options": { "settings": {
+            "contextPath": "/Invoices",
+            "initialLoad": "Enabled",
+            "navigation": { "Invoices": { "detail": { "route": "InvoicesDetails" } } },
+            "controlConfiguration": {
+              "@com.sap.vocabularies.UI.v1.LineItem": { "tableSettings": { "type": "ResponsiveTable", "selectionMode": "Multi" } }
+            }
+          } }
+        },
+        "InvoicesDetails": {
+          "type": "Component", "id": "InvoicesDetails", "name": "sap.fe.templates.ObjectPage",
+          "options": { "settings": {
+            "contextPath": "/Invoices",
+            "editableHeaderContent": false,
+            "sectionLayout": "Page",
+            "controlConfiguration": {
+              "lines/@com.sap.vocabularies.UI.v1.LineItem": {
+                "tableSettings": { "type": "ResponsiveTable", "creationMode": { "name": "Inline" } }
+              },
+              "messages/@com.sap.vocabularies.UI.v1.LineItem": { "tableSettings": { "type": "ResponsiveTable", "selectionMode": "None" } },
+              "vatTotals/@com.sap.vocabularies.UI.v1.LineItem": { "tableSettings": { "type": "ResponsiveTable", "selectionMode": "None" } }
+            }
+          } }
+        }
+      }
+    }
+  }
+}

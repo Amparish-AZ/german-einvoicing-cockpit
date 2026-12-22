@@ -1,0 +1,5 @@
+code;name;criticality
+NEW;New;0
+ERROR;Error;1
+READY;Ready;3
+EXPORTED;Exported;5

@@ -1,0 +1,39 @@
+{
+  "name": "german-einvoicing-cockpit",
+  "version": "1.0.0",
+  "description": "Checks German B2B invoices and exports them as XRechnung 3.0. Non-productive learning demo.",
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "test": "node --test test/*.test.js",
+    "samples": "node scripts/build-samples.js",
+    "kosit": "node scripts/kosit-check.js"
+  },
+  "dependencies": {
+    "@cap-js/sqlite": "^3",
+    "@sap/cds": "^10",
+    "decimal.js": "^10",
+    "express": "^5"
+  },
+  "devDependencies": {
+    "@cap-js/cds-test": "^1",
+    "adm-zip": "^0.6.1",
+    "fast-xml-parser": "^5"
+  },
+  "cds": {
+    "requires": {
+      "db": {
+        "kind": "sqlite",
+        "credentials": {
+          "url": ":memory:"
+        }
+      }
+    },
+    "i18n": {
+      "default_language": "en"
+    }
+  }
+}

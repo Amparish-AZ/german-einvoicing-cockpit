@@ -1,0 +1,92 @@
+namespace einvoicing;
+
+using { cuid, managed, sap.common.CodeList } from '@sap/cds/common';
+
+type Amount   : Decimal(15, 2);
+type TypeCode : String(3) enum { invoice = '380'; correction = '384'; };
+type UnitCode : String(3) enum { piece = 'C62'; hour = 'HUR'; day = 'DAY'; kilogram = 'KGM'; metre = 'MTR'; litre = 'LTR'; };
+
+/** Address data that seller and buyer have in common. */
+type Address {
+  name       : String(120);
+  street     : String(120);
+  postalCode : String(10);
+  city       : String(80);
+  country    : String(2) default 'DE';
+  vatId      : String(20);
+  endpointId : String(120);
+}
+
+type Seller : Address {
+  taxNumber    : String(20);
+  contactName  : String(80);
+  contactPhone : String(40);
+  contactEmail : String(120);
+  iban         : String(34);
+}
+
+/**
+ * Seller and buyer are stored on the invoice itself, not linked to master data.
+ * An exported invoice must never change because somebody edits an address later.
+ */
+entity Invoices : cuid, managed {
+  invoiceNo          : String(30);
+  typeCode           : TypeCode default '380' @assert.range;
+  type               : Association to TypeCodes on type.code = typeCode;
+  issueDate          : Date;
+  dueDate            : Date;
+  deliveryDate       : Date;
+  buyerReference     : String(100);
+  precedingInvoiceNo : String(30);
+  seller             : Seller;
+  buyer              : Address;
+  currency           : String(3) default 'EUR';
+  netTotal           : Amount;
+  vatTotal           : Amount;
+  grossTotal         : Amount;
+  status             : Association to Statuses default 'NEW';
+  exportedAt         : Timestamp;
+  xmlFileName        : String(60);
+  xmlFile            : LargeBinary;
+  lines              : Composition of many InvoiceLines on lines.invoice = $self;
+  vatTotals          : Composition of many VatTotals on vatTotals.invoice = $self;
+  messages           : Composition of many Messages on messages.invoice = $self;
+}
+
+entity InvoiceLines : cuid {
+  invoice     : Association to Invoices;
+  lineNo      : Integer;
+  description : String(200);
+  quantity    : Decimal(13, 3);
+  unitCode    : UnitCode default 'C62' @assert.range;
+  unit        : Association to Units on unit.code = unitCode;
+  unitPrice   : Decimal(15, 4);
+  netAmount   : Amount;
+  vatRate     : Decimal(5, 2) default 19;
+}
+
+entity VatTotals : cuid {
+  invoice   : Association to Invoices;
+  vatRate   : Decimal(5, 2);
+  netAmount : Amount;
+  vatAmount : Amount;
+}
+
+entity Messages : cuid {
+  invoice  : Association to Invoices;
+  position : Integer;
+  ruleId   : String(30);
+  severity : String(1) enum { error = 'E'; warning = 'W'; };
+  field    : String(20);
+  textEn   : String(400);
+  textDe   : String(400);
+}
+
+entity Statuses : CodeList {
+  key code        : String(10) enum { new = 'NEW'; error = 'ERROR'; ready = 'READY'; exported = 'EXPORTED'; };
+      criticality : Integer;
+}
+
+entity TypeCodes : CodeList { key code : TypeCode; }
+
+entity Units : CodeList { key code : UnitCode; }

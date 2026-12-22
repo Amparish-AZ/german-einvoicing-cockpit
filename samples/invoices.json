@@ -1,0 +1,1175 @@
+[
+  {
+    "sample": "00_valid",
+    "invoiceNo": "RE-2027-0001",
+    "typeCode": "380",
+    "issueDate": "2027-01-15",
+    "dueDate": "2027-02-14",
+    "deliveryDate": "2027-01-12",
+    "buyerReference": "PO-4711",
+    "precedingInvoiceNo": null,
+    "seller": {
+      "name": "Muster Maschinen GmbH",
+      "street": "Musterstrasse 1",
+      "postalCode": "70173",
+      "city": "Stuttgart",
+      "country": "DE",
+      "vatId": "DE123456789",
+      "endpointId": "rechnung@muster-maschinen.example",
+      "taxNumber": null,
+      "contactName": "Erika Mustermann",
+      "contactPhone": "+49 711 000000",
+      "contactEmail": "rechnung@muster-maschinen.example",
+      "iban": "DE02120300000000202051"
+    },
+    "buyer": {
+      "name": "Beispiel Handel AG",
+      "street": "Beispielweg 2",
+      "postalCode": "20095",
+      "city": "Hamburg",
+      "country": "DE",
+      "vatId": null,
+      "endpointId": "eingang@beispiel-handel.example"
+    },
+    "currency": "EUR",
+    "netTotal": "1200.00",
+    "vatTotal": "204.00",
+    "grossTotal": "1404.00",
+    "lines": [
+      {
+        "lineNo": 1,
+        "description": "Kugellager 6204",
+        "quantity": "10",
+        "unitCode": "C62",
+        "unitPrice": "100.00",
+        "netAmount": "1000.00",
+        "vatRate": "19"
+      },
+      {
+        "lineNo": 2,
+        "description": "Fachbuch Maschinenbau",
+        "quantity": "4",
+        "unitCode": "C62",
+        "unitPrice": "50.00",
+        "netAmount": "200.00",
+        "vatRate": "7"
+      }
+    ],
+    "vatTotals": [
+      {
+        "vatRate": "19",
+        "netAmount": "1000.00",
+        "vatAmount": "190.00"
+      },
+      {
+        "vatRate": "7",
+        "netAmount": "200.00",
+        "vatAmount": "14.00"
+      }
+    ]
+  },
+  {
+    "sample": "bad_iban",
+    "invoiceNo": "RE-2027-0002",
+    "typeCode": "380",
+    "issueDate": "2027-01-15",
+    "dueDate": "2027-02-14",
+    "deliveryDate": "2027-01-12",
+    "buyerReference": "PO-4711",
+    "precedingInvoiceNo": null,
+    "seller": {
+      "name": "Muster Maschinen GmbH",
+      "street": "Musterstrasse 1",
+      "postalCode": "70173",
+      "city": "Stuttgart",
+      "country": "DE",
+      "vatId": "DE123456789",
+      "endpointId": "rechnung@muster-maschinen.example",
+      "taxNumber": null,
+      "contactName": "Erika Mustermann",
+      "contactPhone": "+49 711 000000",
+      "contactEmail": "rechnung@muster-maschinen.example",
+      "iban": "DE02120300000000202052"
+    },
+    "buyer": {
+      "name": "Beispiel Handel AG",
+      "street": "Beispielweg 2",
+      "postalCode": "20095",
+      "city": "Hamburg",
+      "country": "DE",
+      "vatId": null,
+      "endpointId": "eingang@beispiel-handel.example"
+    },
+    "currency": "EUR",
+    "netTotal": "1200.00",
+    "vatTotal": "204.00",
+    "grossTotal": "1404.00",
+    "lines": [
+      {
+        "lineNo": 1,
+        "description": "Kugellager 6204",
+        "quantity": "10",
+        "unitCode": "C62",
+        "unitPrice": "100.00",
+        "netAmount": "1000.00",
+        "vatRate": "19"
+      },
+      {
+        "lineNo": 2,
+        "description": "Fachbuch Maschinenbau",
+        "quantity": "4",
+        "unitCode": "C62",
+        "unitPrice": "50.00",
+        "netAmount": "200.00",
+        "vatRate": "7"
+      }
+    ],
+    "vatTotals": [
+      {
+        "vatRate": "19",
+        "netAmount": "1000.00",
+        "vatAmount": "190.00"
+      },
+      {
+        "vatRate": "7",
+        "netAmount": "200.00",
+        "vatAmount": "14.00"
+      }
+    ]
+  },
+  {
+    "sample": "bad_total",
+    "invoiceNo": "RE-2027-0003",
+    "typeCode": "380",
+    "issueDate": "2027-01-15",
+    "dueDate": "2027-02-14",
+    "deliveryDate": "2027-01-12",
+    "buyerReference": "PO-4711",
+    "precedingInvoiceNo": null,
+    "seller": {
+      "name": "Muster Maschinen GmbH",
+      "street": "Musterstrasse 1",
+      "postalCode": "70173",
+      "city": "Stuttgart",
+      "country": "DE",
+      "vatId": "DE123456789",
+      "endpointId": "rechnung@muster-maschinen.example",
+      "taxNumber": null,
+      "contactName": "Erika Mustermann",
+      "contactPhone": "+49 711 000000",
+      "contactEmail": "rechnung@muster-maschinen.example",
+      "iban": "DE02120300000000202051"
+    },
+    "buyer": {
+      "name": "Beispiel Handel AG",
+      "street": "Beispielweg 2",
+      "postalCode": "20095",
+      "city": "Hamburg",
+      "country": "DE",
+      "vatId": null,
+      "endpointId": "eingang@beispiel-handel.example"
+    },
+    "currency": "EUR",
+    "netTotal": "1200.00",
+    "vatTotal": "204.00",
+    "grossTotal": "1400.00",
+    "lines": [
+      {
+        "lineNo": 1,
+        "description": "Kugellager 6204",
+        "quantity": "10",
+        "unitCode": "C62",
+        "unitPrice": "100.00",
+        "netAmount": "1000.00",
+        "vatRate": "19"
+      },
+      {
+        "lineNo": 2,
+        "description": "Fachbuch Maschinenbau",
+        "quantity": "4",
+        "unitCode": "C62",
+        "unitPrice": "50.00",
+        "netAmount": "200.00",
+        "vatRate": "7"
+      }
+    ],
+    "vatTotals": [
+      {
+        "vatRate": "19",
+        "netAmount": "1000.00",
+        "vatAmount": "190.00"
+      },
+      {
+        "vatRate": "7",
+        "netAmount": "200.00",
+        "vatAmount": "14.00"
+      }
+    ]
+  },
+  {
+    "sample": "bad_vatsum",
+    "invoiceNo": "RE-2027-0004",
+    "typeCode": "380",
+    "issueDate": "2027-01-15",
+    "dueDate": "2027-02-14",
+    "deliveryDate": "2027-01-12",
+    "buyerReference": "PO-4711",
+    "precedingInvoiceNo": null,
+    "seller": {
+      "name": "Muster Maschinen GmbH",
+      "street": "Musterstrasse 1",
+      "postalCode": "70173",
+      "city": "Stuttgart",
+      "country": "DE",
+      "vatId": "DE123456789",
+      "endpointId": "rechnung@muster-maschinen.example",
+      "taxNumber": null,
+      "contactName": "Erika Mustermann",
+      "contactPhone": "+49 711 000000",
+      "contactEmail": "rechnung@muster-maschinen.example",
+      "iban": "DE02120300000000202051"
+    },
+    "buyer": {
+      "name": "Beispiel Handel AG",
+      "street": "Beispielweg 2",
+      "postalCode": "20095",
+      "city": "Hamburg",
+      "country": "DE",
+      "vatId": null,
+      "endpointId": "eingang@beispiel-handel.example"
+    },
+    "currency": "EUR",
+    "netTotal": "1200.00",
+    "vatTotal": "204.00",
+    "grossTotal": "1404.00",
+    "lines": [
+      {
+        "lineNo": 1,
+        "description": "Kugellager 6204",
+        "quantity": "10",
+        "unitCode": "C62",
+        "unitPrice": "100.00",
+        "netAmount": "1000.00",
+        "vatRate": "19"
+      },
+      {
+        "lineNo": 2,
+        "description": "Fachbuch Maschinenbau",
+        "quantity": "4",
+        "unitCode": "C62",
+        "unitPrice": "50.00",
+        "netAmount": "200.00",
+        "vatRate": "7"
+      }
+    ],
+    "vatTotals": [
+      {
+        "vatRate": "19",
+        "netAmount": "1000.00",
+        "vatAmount": "160.00"
+      },
+      {
+        "vatRate": "7",
+        "netAmount": "200.00",
+        "vatAmount": "14.00"
+      }
+    ]
+  },
+  {
+    "sample": "corr_noref",
+    "invoiceNo": "RE-2027-0005",
+    "typeCode": "384",
+    "issueDate": "2027-01-15",
+    "dueDate": "2027-02-14",
+    "deliveryDate": "2027-01-12",
+    "buyerReference": "PO-4711",
+    "precedingInvoiceNo": null,
+    "seller": {
+      "name": "Muster Maschinen GmbH",
+      "street": "Musterstrasse 1",
+      "postalCode": "70173",
+      "city": "Stuttgart",
+      "country": "DE",
+      "vatId": "DE123456789",
+      "endpointId": "rechnung@muster-maschinen.example",
+      "taxNumber": null,
+      "contactName": "Erika Mustermann",
+      "contactPhone": "+49 711 000000",
+      "contactEmail": "rechnung@muster-maschinen.example",
+      "iban": "DE02120300000000202051"
+    },
+    "buyer": {
+      "name": "Beispiel Handel AG",
+      "street": "Beispielweg 2",
+      "postalCode": "20095",
+      "city": "Hamburg",
+      "country": "DE",
+      "vatId": null,
+      "endpointId": "eingang@beispiel-handel.example"
+    },
+    "currency": "EUR",
+    "netTotal": "1200.00",
+    "vatTotal": "204.00",
+    "grossTotal": "1404.00",
+    "lines": [
+      {
+        "lineNo": 1,
+        "description": "Kugellager 6204",
+        "quantity": "10",
+        "unitCode": "C62",
+        "unitPrice": "100.00",
+        "netAmount": "1000.00",
+        "vatRate": "19"
+      },
+      {
+        "lineNo": 2,
+        "description": "Fachbuch Maschinenbau",
+        "quantity": "4",
+        "unitCode": "C62",
+        "unitPrice": "50.00",
+        "netAmount": "200.00",
+        "vatRate": "7"
+      }
+    ],
+    "vatTotals": [
+      {
+        "vatRate": "19",
+        "netAmount": "1000.00",
+        "vatAmount": "190.00"
+      },
+      {
+        "vatRate": "7",
+        "netAmount": "200.00",
+        "vatAmount": "14.00"
+      }
+    ]
+  },
+  {
+    "sample": "no_buyer_endpoint",
+    "invoiceNo": "RE-2027-0006",
+    "typeCode": "380",
+    "issueDate": "2027-01-15",
+    "dueDate": "2027-02-14",
+    "deliveryDate": "2027-01-12",
+    "buyerReference": "PO-4711",
+    "precedingInvoiceNo": null,
+    "seller": {
+      "name": "Muster Maschinen GmbH",
+      "street": "Musterstrasse 1",
+      "postalCode": "70173",
+      "city": "Stuttgart",
+      "country": "DE",
+      "vatId": "DE123456789",
+      "endpointId": "rechnung@muster-maschinen.example",
+      "taxNumber": null,
+      "contactName": "Erika Mustermann",
+      "contactPhone": "+49 711 000000",
+      "contactEmail": "rechnung@muster-maschinen.example",
+      "iban": "DE02120300000000202051"
+    },
+    "buyer": {
+      "name": "Beispiel Handel AG",
+      "street": "Beispielweg 2",
+      "postalCode": "20095",
+      "city": "Hamburg",
+      "country": "DE",
+      "vatId": null,
+      "endpointId": null
+    },
+    "currency": "EUR",
+    "netTotal": "1200.00",
+    "vatTotal": "204.00",
+    "grossTotal": "1404.00",
+    "lines": [
+      {
+        "lineNo": 1,
+        "description": "Kugellager 6204",
+        "quantity": "10",
+        "unitCode": "C62",
+        "unitPrice": "100.00",
+        "netAmount": "1000.00",
+        "vatRate": "19"
+      },
+      {
+        "lineNo": 2,
+        "description": "Fachbuch Maschinenbau",
+        "quantity": "4",
+        "unitCode": "C62",
+        "unitPrice": "50.00",
+        "netAmount": "200.00",
+        "vatRate": "7"
+      }
+    ],
+    "vatTotals": [
+      {
+        "vatRate": "19",
+        "netAmount": "1000.00",
+        "vatAmount": "190.00"
+      },
+      {
+        "vatRate": "7",
+        "netAmount": "200.00",
+        "vatAmount": "14.00"
+      }
+    ]
+  },
+  {
+    "sample": "no_buyerref",
+    "invoiceNo": "RE-2027-0007",
+    "typeCode": "380",
+    "issueDate": "2027-01-15",
+    "dueDate": "2027-02-14",
+    "deliveryDate": "2027-01-12",
+    "buyerReference": null,
+    "precedingInvoiceNo": null,
+    "seller": {
+      "name": "Muster Maschinen GmbH",
+      "street": "Musterstrasse 1",
+      "postalCode": "70173",
+      "city": "Stuttgart",
+      "country": "DE",
+      "vatId": "DE123456789",
+      "endpointId": "rechnung@muster-maschinen.example",
+      "taxNumber": null,
+      "contactName": "Erika Mustermann",
+      "contactPhone": "+49 711 000000",
+      "contactEmail": "rechnung@muster-maschinen.example",
+      "iban": "DE02120300000000202051"
+    },
+    "buyer": {
+      "name": "Beispiel Handel AG",
+      "street": "Beispielweg 2",
+      "postalCode": "20095",
+      "city": "Hamburg",
+      "country": "DE",
+      "vatId": null,
+      "endpointId": "eingang@beispiel-handel.example"
+    },
+    "currency": "EUR",
+    "netTotal": "1200.00",
+    "vatTotal": "204.00",
+    "grossTotal": "1404.00",
+    "lines": [
+      {
+        "lineNo": 1,
+        "description": "Kugellager 6204",
+        "quantity": "10",
+        "unitCode": "C62",
+        "unitPrice": "100.00",
+        "netAmount": "1000.00",
+        "vatRate": "19"
+      },
+      {
+        "lineNo": 2,
+        "description": "Fachbuch Maschinenbau",
+        "quantity": "4",
+        "unitCode": "C62",
+        "unitPrice": "50.00",
+        "netAmount": "200.00",
+        "vatRate": "7"
+      }
+    ],
+    "vatTotals": [
+      {
+        "vatRate": "19",
+        "netAmount": "1000.00",
+        "vatAmount": "190.00"
+      },
+      {
+        "vatRate": "7",
+        "netAmount": "200.00",
+        "vatAmount": "14.00"
+      }
+    ]
+  },
+  {
+    "sample": "no_buyerzip",
+    "invoiceNo": "RE-2027-0008",
+    "typeCode": "380",
+    "issueDate": "2027-01-15",
+    "dueDate": "2027-02-14",
+    "deliveryDate": "2027-01-12",
+    "buyerReference": "PO-4711",
+    "precedingInvoiceNo": null,
+    "seller": {
+      "name": "Muster Maschinen GmbH",
+      "street": "Musterstrasse 1",
+      "postalCode": "70173",
+      "city": "Stuttgart",
+      "country": "DE",
+      "vatId": "DE123456789",
+      "endpointId": "rechnung@muster-maschinen.example",
+      "taxNumber": null,
+      "contactName": "Erika Mustermann",
+      "contactPhone": "+49 711 000000",
+      "contactEmail": "rechnung@muster-maschinen.example",
+      "iban": "DE02120300000000202051"
+    },
+    "buyer": {
+      "name": "Beispiel Handel AG",
+      "street": "Beispielweg 2",
+      "postalCode": null,
+      "city": "Hamburg",
+      "country": "DE",
+      "vatId": null,
+      "endpointId": "eingang@beispiel-handel.example"
+    },
+    "currency": "EUR",
+    "netTotal": "1200.00",
+    "vatTotal": "204.00",
+    "grossTotal": "1404.00",
+    "lines": [
+      {
+        "lineNo": 1,
+        "description": "Kugellager 6204",
+        "quantity": "10",
+        "unitCode": "C62",
+        "unitPrice": "100.00",
+        "netAmount": "1000.00",
+        "vatRate": "19"
+      },
+      {
+        "lineNo": 2,
+        "description": "Fachbuch Maschinenbau",
+        "quantity": "4",
+        "unitCode": "C62",
+        "unitPrice": "50.00",
+        "netAmount": "200.00",
+        "vatRate": "7"
+      }
+    ],
+    "vatTotals": [
+      {
+        "vatRate": "19",
+        "netAmount": "1000.00",
+        "vatAmount": "190.00"
+      },
+      {
+        "vatRate": "7",
+        "netAmount": "200.00",
+        "vatAmount": "14.00"
+      }
+    ]
+  },
+  {
+    "sample": "no_contact",
+    "invoiceNo": "RE-2027-0009",
+    "typeCode": "380",
+    "issueDate": "2027-01-15",
+    "dueDate": "2027-02-14",
+    "deliveryDate": "2027-01-12",
+    "buyerReference": "PO-4711",
+    "precedingInvoiceNo": null,
+    "seller": {
+      "name": "Muster Maschinen GmbH",
+      "street": "Musterstrasse 1",
+      "postalCode": "70173",
+      "city": "Stuttgart",
+      "country": "DE",
+      "vatId": "DE123456789",
+      "endpointId": "rechnung@muster-maschinen.example",
+      "taxNumber": null,
+      "contactName": null,
+      "contactPhone": null,
+      "contactEmail": null,
+      "iban": "DE02120300000000202051"
+    },
+    "buyer": {
+      "name": "Beispiel Handel AG",
+      "street": "Beispielweg 2",
+      "postalCode": "20095",
+      "city": "Hamburg",
+      "country": "DE",
+      "vatId": null,
+      "endpointId": "eingang@beispiel-handel.example"
+    },
+    "currency": "EUR",
+    "netTotal": "1200.00",
+    "vatTotal": "204.00",
+    "grossTotal": "1404.00",
+    "lines": [
+      {
+        "lineNo": 1,
+        "description": "Kugellager 6204",
+        "quantity": "10",
+        "unitCode": "C62",
+        "unitPrice": "100.00",
+        "netAmount": "1000.00",
+        "vatRate": "19"
+      },
+      {
+        "lineNo": 2,
+        "description": "Fachbuch Maschinenbau",
+        "quantity": "4",
+        "unitCode": "C62",
+        "unitPrice": "50.00",
+        "netAmount": "200.00",
+        "vatRate": "7"
+      }
+    ],
+    "vatTotals": [
+      {
+        "vatRate": "19",
+        "netAmount": "1000.00",
+        "vatAmount": "190.00"
+      },
+      {
+        "vatRate": "7",
+        "netAmount": "200.00",
+        "vatAmount": "14.00"
+      }
+    ]
+  },
+  {
+    "sample": "no_delivery",
+    "invoiceNo": "RE-2027-0010",
+    "typeCode": "380",
+    "issueDate": "2027-01-15",
+    "dueDate": "2027-02-14",
+    "deliveryDate": null,
+    "buyerReference": "PO-4711",
+    "precedingInvoiceNo": null,
+    "seller": {
+      "name": "Muster Maschinen GmbH",
+      "street": "Musterstrasse 1",
+      "postalCode": "70173",
+      "city": "Stuttgart",
+      "country": "DE",
+      "vatId": "DE123456789",
+      "endpointId": "rechnung@muster-maschinen.example",
+      "taxNumber": null,
+      "contactName": "Erika Mustermann",
+      "contactPhone": "+49 711 000000",
+      "contactEmail": "rechnung@muster-maschinen.example",
+      "iban": "DE02120300000000202051"
+    },
+    "buyer": {
+      "name": "Beispiel Handel AG",
+      "street": "Beispielweg 2",
+      "postalCode": "20095",
+      "city": "Hamburg",
+      "country": "DE",
+      "vatId": null,
+      "endpointId": "eingang@beispiel-handel.example"
+    },
+    "currency": "EUR",
+    "netTotal": "1200.00",
+    "vatTotal": "204.00",
+    "grossTotal": "1404.00",
+    "lines": [
+      {
+        "lineNo": 1,
+        "description": "Kugellager 6204",
+        "quantity": "10",
+        "unitCode": "C62",
+        "unitPrice": "100.00",
+        "netAmount": "1000.00",
+        "vatRate": "19"
+      },
+      {
+        "lineNo": 2,
+        "description": "Fachbuch Maschinenbau",
+        "quantity": "4",
+        "unitCode": "C62",
+        "unitPrice": "50.00",
+        "netAmount": "200.00",
+        "vatRate": "7"
+      }
+    ],
+    "vatTotals": [
+      {
+        "vatRate": "19",
+        "netAmount": "1000.00",
+        "vatAmount": "190.00"
+      },
+      {
+        "vatRate": "7",
+        "netAmount": "200.00",
+        "vatAmount": "14.00"
+      }
+    ]
+  },
+  {
+    "sample": "no_invno",
+    "invoiceNo": null,
+    "typeCode": "380",
+    "issueDate": "2027-01-15",
+    "dueDate": "2027-02-14",
+    "deliveryDate": "2027-01-12",
+    "buyerReference": "PO-4711",
+    "precedingInvoiceNo": null,
+    "seller": {
+      "name": "Muster Maschinen GmbH",
+      "street": "Musterstrasse 1",
+      "postalCode": "70173",
+      "city": "Stuttgart",
+      "country": "DE",
+      "vatId": "DE123456789",
+      "endpointId": "rechnung@muster-maschinen.example",
+      "taxNumber": null,
+      "contactName": "Erika Mustermann",
+      "contactPhone": "+49 711 000000",
+      "contactEmail": "rechnung@muster-maschinen.example",
+      "iban": "DE02120300000000202051"
+    },
+    "buyer": {
+      "name": "Beispiel Handel AG",
+      "street": "Beispielweg 2",
+      "postalCode": "20095",
+      "city": "Hamburg",
+      "country": "DE",
+      "vatId": null,
+      "endpointId": "eingang@beispiel-handel.example"
+    },
+    "currency": "EUR",
+    "netTotal": "1200.00",
+    "vatTotal": "204.00",
+    "grossTotal": "1404.00",
+    "lines": [
+      {
+        "lineNo": 1,
+        "description": "Kugellager 6204",
+        "quantity": "10",
+        "unitCode": "C62",
+        "unitPrice": "100.00",
+        "netAmount": "1000.00",
+        "vatRate": "19"
+      },
+      {
+        "lineNo": 2,
+        "description": "Fachbuch Maschinenbau",
+        "quantity": "4",
+        "unitCode": "C62",
+        "unitPrice": "50.00",
+        "netAmount": "200.00",
+        "vatRate": "7"
+      }
+    ],
+    "vatTotals": [
+      {
+        "vatRate": "19",
+        "netAmount": "1000.00",
+        "vatAmount": "190.00"
+      },
+      {
+        "vatRate": "7",
+        "netAmount": "200.00",
+        "vatAmount": "14.00"
+      }
+    ]
+  },
+  {
+    "sample": "no_payment",
+    "invoiceNo": "RE-2027-0012",
+    "typeCode": "380",
+    "issueDate": "2027-01-15",
+    "dueDate": "2027-02-14",
+    "deliveryDate": "2027-01-12",
+    "buyerReference": "PO-4711",
+    "precedingInvoiceNo": null,
+    "seller": {
+      "name": "Muster Maschinen GmbH",
+      "street": "Musterstrasse 1",
+      "postalCode": "70173",
+      "city": "Stuttgart",
+      "country": "DE",
+      "vatId": "DE123456789",
+      "endpointId": "rechnung@muster-maschinen.example",
+      "taxNumber": null,
+      "contactName": "Erika Mustermann",
+      "contactPhone": "+49 711 000000",
+      "contactEmail": "rechnung@muster-maschinen.example",
+      "iban": null
+    },
+    "buyer": {
+      "name": "Beispiel Handel AG",
+      "street": "Beispielweg 2",
+      "postalCode": "20095",
+      "city": "Hamburg",
+      "country": "DE",
+      "vatId": null,
+      "endpointId": "eingang@beispiel-handel.example"
+    },
+    "currency": "EUR",
+    "netTotal": "1200.00",
+    "vatTotal": "204.00",
+    "grossTotal": "1404.00",
+    "lines": [
+      {
+        "lineNo": 1,
+        "description": "Kugellager 6204",
+        "quantity": "10",
+        "unitCode": "C62",
+        "unitPrice": "100.00",
+        "netAmount": "1000.00",
+        "vatRate": "19"
+      },
+      {
+        "lineNo": 2,
+        "description": "Fachbuch Maschinenbau",
+        "quantity": "4",
+        "unitCode": "C62",
+        "unitPrice": "50.00",
+        "netAmount": "200.00",
+        "vatRate": "7"
+      }
+    ],
+    "vatTotals": [
+      {
+        "vatRate": "19",
+        "netAmount": "1000.00",
+        "vatAmount": "190.00"
+      },
+      {
+        "vatRate": "7",
+        "netAmount": "200.00",
+        "vatAmount": "14.00"
+      }
+    ]
+  },
+  {
+    "sample": "no_phone",
+    "invoiceNo": "RE-2027-0013",
+    "typeCode": "380",
+    "issueDate": "2027-01-15",
+    "dueDate": "2027-02-14",
+    "deliveryDate": "2027-01-12",
+    "buyerReference": "PO-4711",
+    "precedingInvoiceNo": null,
+    "seller": {
+      "name": "Muster Maschinen GmbH",
+      "street": "Musterstrasse 1",
+      "postalCode": "70173",
+      "city": "Stuttgart",
+      "country": "DE",
+      "vatId": "DE123456789",
+      "endpointId": "rechnung@muster-maschinen.example",
+      "taxNumber": null,
+      "contactName": "Erika Mustermann",
+      "contactPhone": null,
+      "contactEmail": "rechnung@muster-maschinen.example",
+      "iban": "DE02120300000000202051"
+    },
+    "buyer": {
+      "name": "Beispiel Handel AG",
+      "street": "Beispielweg 2",
+      "postalCode": "20095",
+      "city": "Hamburg",
+      "country": "DE",
+      "vatId": null,
+      "endpointId": "eingang@beispiel-handel.example"
+    },
+    "currency": "EUR",
+    "netTotal": "1200.00",
+    "vatTotal": "204.00",
+    "grossTotal": "1404.00",
+    "lines": [
+      {
+        "lineNo": 1,
+        "description": "Kugellager 6204",
+        "quantity": "10",
+        "unitCode": "C62",
+        "unitPrice": "100.00",
+        "netAmount": "1000.00",
+        "vatRate": "19"
+      },
+      {
+        "lineNo": 2,
+        "description": "Fachbuch Maschinenbau",
+        "quantity": "4",
+        "unitCode": "C62",
+        "unitPrice": "50.00",
+        "netAmount": "200.00",
+        "vatRate": "7"
+      }
+    ],
+    "vatTotals": [
+      {
+        "vatRate": "19",
+        "netAmount": "1000.00",
+        "vatAmount": "190.00"
+      },
+      {
+        "vatRate": "7",
+        "netAmount": "200.00",
+        "vatAmount": "14.00"
+      }
+    ]
+  },
+  {
+    "sample": "no_seller_city",
+    "invoiceNo": "RE-2027-0014",
+    "typeCode": "380",
+    "issueDate": "2027-01-15",
+    "dueDate": "2027-02-14",
+    "deliveryDate": "2027-01-12",
+    "buyerReference": "PO-4711",
+    "precedingInvoiceNo": null,
+    "seller": {
+      "name": "Muster Maschinen GmbH",
+      "street": "Musterstrasse 1",
+      "postalCode": "70173",
+      "city": null,
+      "country": "DE",
+      "vatId": "DE123456789",
+      "endpointId": "rechnung@muster-maschinen.example",
+      "taxNumber": null,
+      "contactName": "Erika Mustermann",
+      "contactPhone": "+49 711 000000",
+      "contactEmail": "rechnung@muster-maschinen.example",
+      "iban": "DE02120300000000202051"
+    },
+    "buyer": {
+      "name": "Beispiel Handel AG",
+      "street": "Beispielweg 2",
+      "postalCode": "20095",
+      "city": "Hamburg",
+      "country": "DE",
+      "vatId": null,
+      "endpointId": "eingang@beispiel-handel.example"
+    },
+    "currency": "EUR",
+    "netTotal": "1200.00",
+    "vatTotal": "204.00",
+    "grossTotal": "1404.00",
+    "lines": [
+      {
+        "lineNo": 1,
+        "description": "Kugellager 6204",
+        "quantity": "10",
+        "unitCode": "C62",
+        "unitPrice": "100.00",
+        "netAmount": "1000.00",
+        "vatRate": "19"
+      },
+      {
+        "lineNo": 2,
+        "description": "Fachbuch Maschinenbau",
+        "quantity": "4",
+        "unitCode": "C62",
+        "unitPrice": "50.00",
+        "netAmount": "200.00",
+        "vatRate": "7"
+      }
+    ],
+    "vatTotals": [
+      {
+        "vatRate": "19",
+        "netAmount": "1000.00",
+        "vatAmount": "190.00"
+      },
+      {
+        "vatRate": "7",
+        "netAmount": "200.00",
+        "vatAmount": "14.00"
+      }
+    ]
+  },
+  {
+    "sample": "no_seller_endpoint",
+    "invoiceNo": "RE-2027-0015",
+    "typeCode": "380",
+    "issueDate": "2027-01-15",
+    "dueDate": "2027-02-14",
+    "deliveryDate": "2027-01-12",
+    "buyerReference": "PO-4711",
+    "precedingInvoiceNo": null,
+    "seller": {
+      "name": "Muster Maschinen GmbH",
+      "street": "Musterstrasse 1",
+      "postalCode": "70173",
+      "city": "Stuttgart",
+      "country": "DE",
+      "vatId": "DE123456789",
+      "endpointId": null,
+      "taxNumber": null,
+      "contactName": "Erika Mustermann",
+      "contactPhone": "+49 711 000000",
+      "contactEmail": "rechnung@muster-maschinen.example",
+      "iban": "DE02120300000000202051"
+    },
+    "buyer": {
+      "name": "Beispiel Handel AG",
+      "street": "Beispielweg 2",
+      "postalCode": "20095",
+      "city": "Hamburg",
+      "country": "DE",
+      "vatId": null,
+      "endpointId": "eingang@beispiel-handel.example"
+    },
+    "currency": "EUR",
+    "netTotal": "1200.00",
+    "vatTotal": "204.00",
+    "grossTotal": "1404.00",
+    "lines": [
+      {
+        "lineNo": 1,
+        "description": "Kugellager 6204",
+        "quantity": "10",
+        "unitCode": "C62",
+        "unitPrice": "100.00",
+        "netAmount": "1000.00",
+        "vatRate": "19"
+      },
+      {
+        "lineNo": 2,
+        "description": "Fachbuch Maschinenbau",
+        "quantity": "4",
+        "unitCode": "C62",
+        "unitPrice": "50.00",
+        "netAmount": "200.00",
+        "vatRate": "7"
+      }
+    ],
+    "vatTotals": [
+      {
+        "vatRate": "19",
+        "netAmount": "1000.00",
+        "vatAmount": "190.00"
+      },
+      {
+        "vatRate": "7",
+        "netAmount": "200.00",
+        "vatAmount": "14.00"
+      }
+    ]
+  },
+  {
+    "sample": "no_vatid",
+    "invoiceNo": "RE-2027-0016",
+    "typeCode": "380",
+    "issueDate": "2027-01-15",
+    "dueDate": "2027-02-14",
+    "deliveryDate": "2027-01-12",
+    "buyerReference": "PO-4711",
+    "precedingInvoiceNo": null,
+    "seller": {
+      "name": "Muster Maschinen GmbH",
+      "street": "Musterstrasse 1",
+      "postalCode": "70173",
+      "city": "Stuttgart",
+      "country": "DE",
+      "vatId": null,
+      "endpointId": "rechnung@muster-maschinen.example",
+      "taxNumber": null,
+      "contactName": "Erika Mustermann",
+      "contactPhone": "+49 711 000000",
+      "contactEmail": "rechnung@muster-maschinen.example",
+      "iban": "DE02120300000000202051"
+    },
+    "buyer": {
+      "name": "Beispiel Handel AG",
+      "street": "Beispielweg 2",
+      "postalCode": "20095",
+      "city": "Hamburg",
+      "country": "DE",
+      "vatId": null,
+      "endpointId": "eingang@beispiel-handel.example"
+    },
+    "currency": "EUR",
+    "netTotal": "1200.00",
+    "vatTotal": "204.00",
+    "grossTotal": "1404.00",
+    "lines": [
+      {
+        "lineNo": 1,
+        "description": "Kugellager 6204",
+        "quantity": "10",
+        "unitCode": "C62",
+        "unitPrice": "100.00",
+        "netAmount": "1000.00",
+        "vatRate": "19"
+      },
+      {
+        "lineNo": 2,
+        "description": "Fachbuch Maschinenbau",
+        "quantity": "4",
+        "unitCode": "C62",
+        "unitPrice": "50.00",
+        "netAmount": "200.00",
+        "vatRate": "7"
+      }
+    ],
+    "vatTotals": [
+      {
+        "vatRate": "19",
+        "netAmount": "1000.00",
+        "vatAmount": "190.00"
+      },
+      {
+        "vatRate": "7",
+        "netAmount": "200.00",
+        "vatAmount": "14.00"
+      }
+    ]
+  },
+  {
+    "sample": "rate_16",
+    "invoiceNo": "RE-2027-0017",
+    "typeCode": "380",
+    "issueDate": "2027-01-15",
+    "dueDate": "2027-02-14",
+    "deliveryDate": "2027-01-12",
+    "buyerReference": "PO-4711",
+    "precedingInvoiceNo": null,
+    "seller": {
+      "name": "Muster Maschinen GmbH",
+      "street": "Musterstrasse 1",
+      "postalCode": "70173",
+      "city": "Stuttgart",
+      "country": "DE",
+      "vatId": "DE123456789",
+      "endpointId": "rechnung@muster-maschinen.example",
+      "taxNumber": null,
+      "contactName": "Erika Mustermann",
+      "contactPhone": "+49 711 000000",
+      "contactEmail": "rechnung@muster-maschinen.example",
+      "iban": "DE02120300000000202051"
+    },
+    "buyer": {
+      "name": "Beispiel Handel AG",
+      "street": "Beispielweg 2",
+      "postalCode": "20095",
+      "city": "Hamburg",
+      "country": "DE",
+      "vatId": null,
+      "endpointId": "eingang@beispiel-handel.example"
+    },
+    "currency": "EUR",
+    "netTotal": "1200.00",
+    "vatTotal": "174.00",
+    "grossTotal": "1374.00",
+    "lines": [
+      {
+        "lineNo": 1,
+        "description": "Kugellager 6204",
+        "quantity": "10",
+        "unitCode": "C62",
+        "unitPrice": "100.00",
+        "netAmount": "1000.00",
+        "vatRate": "16"
+      },
+      {
+        "lineNo": 2,
+        "description": "Fachbuch Maschinenbau",
+        "quantity": "4",
+        "unitCode": "C62",
+        "unitPrice": "50.00",
+        "netAmount": "200.00",
+        "vatRate": "7"
+      }
+    ],
+    "vatTotals": [
+      {
+        "vatRate": "16",
+        "netAmount": "1000.00",
+        "vatAmount": "160.00"
+      },
+      {
+        "vatRate": "7",
+        "netAmount": "200.00",
+        "vatAmount": "14.00"
+      }
+    ]
+  }
+]

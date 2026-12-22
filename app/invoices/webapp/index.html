@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E-Rechnung Cockpit</title>
+  <!-- SAPUI5 comes from SAP's public server, so the screens need an internet connection. -->
+  <script id="sap-ui-bootstrap"
+    src="https://ui5.sap.com/1.154.0/resources/sap-ui-core.js"
+    data-sap-ui-theme="sap_horizon"
+    data-sap-ui-compat-version="edge"
+    data-sap-ui-async="true"
+    data-sap-ui-resource-roots='{ "erechnung.cockpit": "./" }'
+    data-sap-ui-on-init="module:sap/ui/core/ComponentSupport"
+    data-sap-ui-frame-options="trusted"></script>
+</head>
+<body class="sapUiBody sapUiSizeCompact" id="content">
+  <div data-sap-ui-component data-name="erechnung.cockpit" data-id="container"
+    data-settings='{ "id": "erechnung.cockpit" }' data-height="100%" style="height: 100vh"></div>
+</body>
+</html>
