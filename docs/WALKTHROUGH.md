@@ -85,6 +85,11 @@ There is almost no screen code. The annotations describe **what** to show, and F
 
 The same annotations exist in ABAP RAP, so this knowledge carries over to stage 3.
 
+The overview is a custom page inside the same Fiori elements app (`app/invoices/webapp/ext/Overview.view.xml`). Its numbers
+come from two CDS views in `db/schema.cds`: `StatusFigures` and `AreaFigures`. The database counts and adds, not the browser.
+
+**Question:** why does `StatusFigures` add 0 instead of the amount when the type is 384?
+
 The guide above the screens is in `app/guide/guide.js`. `nextStep` looks at the status and the first message of the open
 invoice and returns what to say and which button to mark. It only reads data, so the screens work the same without it.
 

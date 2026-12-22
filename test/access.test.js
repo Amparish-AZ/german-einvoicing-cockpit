@@ -167,6 +167,20 @@ test('pages are sent with security headers', async () => {
   assert.equal(headers['x-powered-by'], undefined)
 })
 
+test('the overview shows only the own workspace, and only a clerk can check', async () => {
+  const count = async user => (await user('get', `${API}/StatusFigures`)).data.value.reduce((sum, row) => sum + row.invoices, 0)
+  const own = async user => (await user('get', `${API}/Invoices/$count`)).data
+  assert.equal(await count(users.anna), Number(await own(users.anna)))
+  assert.equal(await count(users.annaAsAuditor), await count(users.anna))
+  assert.equal((await users.annaAsAuditor('post', `${API}/checkAllNew`, {})).status, 403)
+
+  const before = (await users.ben('get', `${API}/AreaFigures`)).data.value
+  assert.equal((await users.anna('post', `${API}/checkAllNew`, {})).status, 200)
+  assert.ok((await users.anna('get', `${API}/AreaFigures`)).data.value.length > 0)
+  assert.deepEqual((await users.ben('get', `${API}/AreaFigures`)).data.value, before, 'nothing changed for Ben')
+  for (const name of ['StatusFigures', 'AreaFigures']) assert.equal((await as('')('get', `${API}/${name}`)).status, 401)
+})
+
 test('the website answers in both languages', async () => {
   const visitor = as('')
   const { rules } = require('../srv/lib/rule-engine')

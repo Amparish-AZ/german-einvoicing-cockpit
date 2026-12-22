@@ -31,7 +31,9 @@ and the field to correct. **Hide guide** turns it off. These are the steps:
 4. The invoice is now locked. **Create Correction** makes a new invoice that refers to the original.
 5. *History* shows who did what and when, with the old and the new value of every changed field.
 6. Choose **Import XRechnung** and pick a file from `samples/xml`. The app reads it and checks it at once.
-7. Choose **View as Auditor** at the top. An auditor can read everything and change nothing.
+7. Choose **Overview** at the top, then **Check all new invoices**. The charts show where the mistakes are. Click a number or a
+   bar to see the invoices behind it.
+8. Choose **View as Auditor** at the top. An auditor can read everything and change nothing.
 
 ## Tests
 
@@ -87,7 +89,7 @@ To run the service tests on PostgreSQL, set `DATABASE_URL` to an **empty test da
 site                The text of the website, in English and German. srv/web/pages.js builds the pages
 app/site            Styles, script, fonts and pictures of the website
 app/guide           The bar and the guide above the screens
-app/invoices        Screens. annotations.cds describes them; Fiori elements builds the pages
+app/invoices        Screens. annotations.cds describes them; Fiori elements builds the pages. The overview is a custom page
 srv/cockpit-service The OData service: status logic and actions
 srv/web             Sign-in, sessions, workspaces and the database connection
 srv/lib/rules       The rules. They know nothing about the database or the screens

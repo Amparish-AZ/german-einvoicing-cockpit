@@ -1,0 +1,38 @@
+code;name;area_code
+BG-3;Original invoice;INVOICE
+BG-6;Contact details;SELLER
+BG-16;Payment details;PAYMENT
+BG-25;Lines;AMOUNTS
+BT-1;Invoice number;INVOICE
+BT-2;Issue date;INVOICE
+BT-9;Due date;INVOICE
+BT-10;Buyer reference;INVOICE
+BT-27;Seller name;SELLER
+BT-31;Seller VAT ID;SELLER
+BT-34;Seller e-mail for invoices;SELLER
+BT-35;Seller street;SELLER
+BT-37;Seller city;SELLER
+BT-38;Seller postcode;SELLER
+BT-40;Country;SELLER
+BT-41;Contact person;SELLER
+BT-42;Contact phone;SELLER
+BT-43;Contact e-mail;SELLER
+BT-44;Buyer name;BUYER
+BT-48;Buyer VAT ID;BUYER
+BT-49;Buyer e-mail for invoices;BUYER
+BT-50;Buyer street;BUYER
+BT-52;Buyer city;BUYER
+BT-53;Buyer postcode;BUYER
+BT-72;Delivery date;INVOICE
+BT-84;IBAN;PAYMENT
+BT-106;Net total;AMOUNTS
+BT-110;VAT total;AMOUNTS
+BT-112;Gross total;AMOUNTS
+BT-116;Net amount per VAT rate;AMOUNTS
+BT-117;VAT amount per rate;AMOUNTS
+BT-119;VAT rate in the summary;AMOUNTS
+BT-129;Quantity;AMOUNTS
+BT-131;Line amount;AMOUNTS
+BT-146;Unit price;AMOUNTS
+BT-152;VAT rate;AMOUNTS
+BT-153;Line description;AMOUNTS

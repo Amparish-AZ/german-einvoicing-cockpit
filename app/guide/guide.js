@@ -9,9 +9,12 @@ const GUIDE = {
   en: {
     steps: ['Check', 'Fix', 'Export'],
     hide: 'Hide guide', show: 'Show guide', openFirst: `Open invoice ${FIRST}`, download: 'Download the e-invoice', list: 'Try another invoice',
-    buttons: { check: 'Check', edit: 'Edit', save: 'Save', recalculate: 'Recalculate', export: 'Export XRechnung' },
+    buttons: { check: 'Check', checkAll: 'Check all new invoices', edit: 'Edit', save: 'Save', recalculate: 'Recalculate', export: 'Export XRechnung' },
     listTitle: 'Choose an invoice',
     listText: 'These are sample invoices. One is correct, and each of the others has a mistake. Click a row to open it.',
+    overviewTitle: 'All invoices at a glance',
+    overviewText: 'Press "Check all new invoices", and the charts show where the mistakes are. Or click a tile to see its invoices.',
+    overviewDoneText: 'Click a bar, a tile or a row to see the invoices behind the number.',
     auditorTitle: 'You are only looking',
     auditorText: 'An auditor can read everything, but change nothing. Switch back to the clerk at the top to work on invoices.',
     newTitle: 'Create a new invoice',
@@ -36,9 +39,12 @@ const GUIDE = {
   de: {
     steps: ['Prüfen', 'Korrigieren', 'Exportieren'],
     hide: 'Anleitung ausblenden', show: 'Anleitung zeigen', openFirst: `Rechnung ${FIRST} öffnen`, download: 'E-Rechnung herunterladen', list: 'Andere Rechnung ausprobieren',
-    buttons: { check: 'Prüfen', edit: 'Bearbeiten', save: 'Sichern', recalculate: 'Neu berechnen', export: 'XRechnung exportieren' },
+    buttons: { check: 'Prüfen', checkAll: 'Alle neuen Rechnungen prüfen', edit: 'Bearbeiten', save: 'Sichern', recalculate: 'Neu berechnen', export: 'XRechnung exportieren' },
     listTitle: 'Wählen Sie eine Rechnung',
     listText: 'Das sind Beispielrechnungen. Eine ist korrekt, jede andere enthält einen Fehler. Klicken Sie auf eine Zeile, um sie zu öffnen.',
+    overviewTitle: 'Alle Rechnungen auf einen Blick',
+    overviewText: 'Drücken Sie auf "Alle neuen Rechnungen prüfen", und die Diagramme zeigen, wo die Fehler sind. Oder klicken Sie auf eine Kachel, um ihre Rechnungen zu sehen.',
+    overviewDoneText: 'Klicken Sie auf einen Balken, eine Kachel oder eine Zeile, um die Rechnungen hinter der Zahl zu sehen.',
     auditorTitle: 'Sie sehen nur zu',
     auditorText: 'Die Prüfung darf alles lesen, aber nichts ändern. Wechseln Sie oben zurück zur Sachbearbeitung, um Rechnungen zu bearbeiten.',
     newTitle: 'Neue Rechnung anlegen',
@@ -101,7 +107,9 @@ const AMOUNTS = ['BT-106', 'BT-110', 'BT-112', 'BT-116', 'BT-117', 'BT-119', 'BT
 // ---- What to do next -----------------------------------------------------------------------------
 
 /** Returns { step, title, text, button, field, links } for the current screen. */
-function nextStep({ user, invoice, isEditing, isList }) {
+function nextStep({ user, invoice, isEditing, isList, isOverview, newInvoices }) {
+  if (isOverview && user.role === 'clerk' && newInvoices) return { title: GUIDE.overviewTitle, text: GUIDE.overviewText, button: 'checkAll' }
+  if (isOverview) return { title: GUIDE.overviewTitle, text: GUIDE.overviewDoneText }
   if (user.role === 'auditor') return { title: GUIDE.auditorTitle, text: GUIDE.auditorText }
   if (isList) return { title: GUIDE.listTitle, text: GUIDE.listText, links: ['first'] }
   if (!invoice) return { title: GUIDE.newTitle, text: GUIDE.newText }
@@ -187,13 +195,15 @@ async function refresh() {
   user ??= await (await fetch('/auth/me')).json()
   if (!user.role) return
   const [, ID, active] = location.hash.match(/Invoices\(ID=([\w-]+),IsActiveEntity=(true|false)/) ?? []
+  const isOverview = location.hash.startsWith('#/Overview')
+  const newInvoices = isOverview ? await (await fetch("/odata/v4/cockpit/Invoices/$count?$filter=status_code eq 'NEW'")).json() : 0
   let invoice = null
   if (ID) {
     const data = await read(`Invoices(ID=${ID},IsActiveEntity=true)?$select=status_code` +
       '&$expand=messages($orderby=position),history($orderby=at desc,position;$top=1)')
     if (!data.error) invoice = data
   }
-  show(nextStep({ user, invoice, isEditing: active === 'false', isList: !ID }), ID)
+  show(nextStep({ user, invoice, isEditing: active === 'false', isList: !ID, isOverview, newInvoices }), ID)
 }
 
 let timer
@@ -209,7 +219,7 @@ const findVisible = (selector, matches = () => true) =>
 function mark() {
   const name = !box.hidden && GUIDE.buttons[current.button]
   // An open menu lies outside the screens, in SAPUI5's own area for popups.
-  const button = name && findVisible('.screens button, #sap-ui-static button', element => element.textContent.trim() === name)
+  const button = name && findVisible('.screens button, #sap-ui-static button', element => element.textContent.trim().replace(/ \(\d+\)$/, '') === name)
   const menu = name && !button && findVisible('.screens .sapUxAPObjectPageHeaderContent button[id$="overflowButton"], .screens .sapFDynamicPageTitle button[id$="overflowButton"]')
   const input = !box.hidden && current.field && findVisible(`.screens input[id*="${current.field}"]`)
   // The frame goes around the whole field, because the field cuts off what is drawn around its inner input.

@@ -1,0 +1,77 @@
+<mvc:View controllerName="erechnung.cockpit.ext.Overview"
+  xmlns="sap.m" xmlns:mvc="sap.ui.core.mvc" xmlns:core="sap.ui.core" xmlns:f="sap.f" xmlns:card="sap.f.cards"
+  xmlns:grid="sap.ui.layout.cssgrid" xmlns:chart="sap.suite.ui.microchart"
+  core:require="{ Format: 'erechnung/cockpit/ext/format' }">
+  <f:DynamicPage id="page" busy="{overview>/busy}" busyIndicatorDelay="300">
+    <f:title>
+      <f:DynamicPageTitle>
+        <f:heading><Title text="{i18n>overviewTitle}" level="H1"/></f:heading>
+        <f:actions>
+          <Button id="checkAll" type="Emphasized" press=".checkAll" visible="{= ${overview>/canCheck} &amp;&amp; ${overview>/status/NEW/invoices} > 0 }"
+            text="{ parts: ['i18n>overviewCheckAll', 'overview>/status/NEW/invoices'], formatter: 'Format.fill' }"/>
+          <Button text="{i18n>overviewAllInvoices}" press=".openAll"/>
+        </f:actions>
+      </f:DynamicPageTitle>
+    </f:title>
+    <f:content>
+      <VBox>
+        <grid:CSSGrid id="tiles" class="overviewTiles" items="{overview>/statuses}">
+          <GenericTile header="{overview>name}" subheader="{overview>hint}" press=".openStatus" frameType="OneByOne" class="overviewTile">
+            <TileContent footer="{ path: 'overview>grossTotal', formatter: 'Format.euro' }">
+              <NumericContent value="{overview>invoices}" valueColor="{overview>color}" withMargin="false" truncateValueTo="5" animateTextChange="false"/>
+            </TileContent>
+          </GenericTile>
+        </grid:CSSGrid>
+
+        <grid:CSSGrid class="overviewCards">
+          <f:Card>
+            <f:header><card:Header title="{i18n>overviewValueTitle}" subtitle="{i18n>overviewValueText}"/></f:header>
+            <f:content>
+              <VBox class="sapUiSmallMargin overviewChart">
+                <chart:InteractiveDonutChart id="valueChart" segments="{overview>/statuses}" displayedSegments="4" selectionEnabled="false">
+                  <chart:InteractiveDonutChartSegment label="{overview>name}" value="{overview>share}" color="{overview>color}"
+                    displayedValue="{ path: 'overview>share', formatter: 'Format.percent' }"/>
+                </chart:InteractiveDonutChart>
+              </VBox>
+            </f:content>
+          </f:Card>
+          <f:Card>
+            <f:header><card:Header title="{i18n>overviewAreasTitle}" subtitle="{i18n>overviewAreasText}"/></f:header>
+            <f:content>
+              <VBox class="sapUiSmallMargin overviewChart">
+                <chart:InteractiveBarChart id="areaChart" bars="{overview>/areas}" displayedBars="5" min="0" selectionChanged=".showArea"
+                  visible="{= ${overview>/areas}.length > 0 }">
+                  <chart:InteractiveBarChartBar label="{overview>name}" value="{overview>invoices}" displayedValue="{overview>invoices}"/>
+                </chart:InteractiveBarChart>
+                <Text text="{i18n>overviewNoMistakes}" visible="{= ${overview>/areas}.length === 0 }"/>
+              </VBox>
+            </f:content>
+          </f:Card>
+        </grid:CSSGrid>
+
+        <f:Card class="sapUiMediumMarginTop">
+          <f:header><card:Header title="{i18n>overviewFixTitle}" subtitle="{overview>/filterText}"/></f:header>
+          <f:content>
+            <Table id="mistakes" items="{overview>/mistakes}" growing="true" growingThreshold="10" noDataText="{i18n>overviewNoMistakes}">
+              <columns>
+                <Column width="10rem"><Text text="{i18n>overviewInvoice}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>overviewBuyer}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="50%"><Text text="{i18n>overviewMistake}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>overviewAmount}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Navigation" press=".openInvoice">
+                  <ObjectIdentifier title="{= ${overview>invoiceNo} || '–' }"/>
+                  <Text text="{overview>buyer_name}"/>
+                  <Text text="{overview>text}"/>
+                  <Text text="{ path: 'overview>grossTotal', formatter: 'Format.euro' }"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </f:content>
+        </f:Card>
+        <Text class="sapUiSmallMarginTop" text="{i18n>overviewNote}"/>
+      </VBox>
+    </f:content>
+  </f:DynamicPage>
+</mvc:View>

@@ -1,8 +1,8 @@
 // The bar above the invoice screens: who is signed in, role, language, sign out.
 const language = new URLSearchParams(location.search).get('sap-language') === 'de' ? 'de' : 'en'
 const TEXTS = {
-  en: { you: 'You are', clerk: 'Clerk', auditor: 'Auditor (read only)', viewAs: 'View as', language: 'Deutsch', logout: 'Leave' },
-  de: { you: 'Ihre Rolle', clerk: 'Sachbearbeitung', auditor: 'Prüfung (nur lesen)', viewAs: 'Ansehen als', language: 'English', logout: 'Verlassen' }
+  en: { overview: 'Overview', invoices: 'Invoices', you: 'You are', clerk: 'Clerk', auditor: 'Auditor (read only)', viewAs: 'View as', language: 'Deutsch', logout: 'Leave' },
+  de: { overview: 'Übersicht', invoices: 'Rechnungen', you: 'Ihre Rolle', clerk: 'Sachbearbeitung', auditor: 'Prüfung (nur lesen)', viewAs: 'Ansehen als', language: 'English', logout: 'Verlassen' }
 }
 const texts = TEXTS[language]
 const home = `/${language}/`
@@ -15,6 +15,15 @@ document.documentElement.lang = language
 document.querySelector('.bar a').href = home
 // Fingers need larger buttons and fields than a mouse.
 if (matchMedia('(pointer: coarse)').matches) document.body.classList.replace('sapUiSizeCompact', 'sapUiSizeCozy')
+byId('to-overview').textContent = texts.overview
+byId('to-invoices').textContent = texts.invoices
+function markPage() {
+  const isOverview = location.hash.startsWith('#/Overview')
+  byId('to-overview').toggleAttribute('aria-current', isOverview)
+  byId('to-invoices').toggleAttribute('aria-current', !isOverview)
+}
+window.addEventListener('hashchange', markPage)
+markPage()
 byId('switch-language').textContent = texts.language
 byId('switch-language').addEventListener('click', () => {
   const url = new URL(location.href)

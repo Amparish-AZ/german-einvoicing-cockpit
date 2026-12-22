@@ -36,6 +36,10 @@ service CockpitService @(path: '/odata/v4/cockpit') {
   @requires: 'clerk'
   action importXRechnung(xml : LargeString) returns Invoices;
 
+  /** Checks every invoice with the status New. Returns how many. */
+  @requires: 'clerk'
+  action checkAllNew() returns Integer;
+
   /** Who is signed in. The screens hide what this person may not do. */
   @readonly @odata.singleton
   entity Me {
@@ -62,6 +66,16 @@ service CockpitService @(path: '/odata/v4/cockpit') {
   @restrict: [{ grant: 'READ', where: (workspace = $user.workspace) }]
   entity History as projection on einvoicing.History;
 
+  @restrict: [{ grant: 'READ', where: (workspace = $user.workspace) }]
+  @cds.redirection.target: false
+  entity StatusFigures as projection on einvoicing.StatusFigures;
+
+  @restrict: [{ grant: 'READ', where: (workspace = $user.workspace) }]
+  @cds.redirection.target: false
+  entity AreaFigures as projection on einvoicing.AreaFigures;
+
+  @readonly entity InvoiceFields as projection on einvoicing.InvoiceFields;
+  @readonly entity Areas     as projection on einvoicing.Areas;
   @readonly entity Statuses  as projection on einvoicing.Statuses;
   @readonly entity TypeCodes as projection on einvoicing.TypeCodes;
   @readonly entity Units     as projection on einvoicing.Units;
