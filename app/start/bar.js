@@ -1,8 +1,8 @@
 // The bar above the invoice screens: who is signed in, role, language, sign out.
 const language = new URLSearchParams(location.search).get('sap-language') === 'de' ? 'de' : 'en'
 const TEXTS = {
-  en: { clerk: 'Clerk', auditor: 'Auditor (read only)', switchTo: 'Switch to', language: 'Deutsch', logout: 'Sign out' },
-  de: { clerk: 'Sachbearbeitung', auditor: 'Prüfung (nur lesen)', switchTo: 'Wechseln zu', language: 'English', logout: 'Abmelden' }
+  en: { you: 'You are', clerk: 'Clerk', auditor: 'Auditor (read only)', viewAs: 'View as', language: 'Deutsch', logout: 'Leave' },
+  de: { you: 'Ihre Rolle', clerk: 'Sachbearbeitung', auditor: 'Prüfung (nur lesen)', viewAs: 'Ansehen als', language: 'English', logout: 'Verlassen' }
 }
 const texts = TEXTS[language]
 const byId = id => document.getElementById(id)
@@ -26,11 +26,11 @@ byId('logout').addEventListener('click', async () => {
 async function showUser() {
   const user = await (await fetch('/auth/me')).json()
   if (!user.role) return location.assign('/')
-  byId('who').textContent = user.demo ? `Demo: ${texts[user.role]}` : `${user.id}: ${texts[user.role]}`
+  byId('who').textContent = `${user.demo ? texts.you : user.id}: ${texts[user.role]}`
   if (!user.demo) return
   const other = user.role === 'clerk' ? 'auditor' : 'clerk'
   const button = byId('switch-role')
-  button.textContent = `${texts.switchTo} ${texts[other]}`
+  button.textContent = `${texts.viewAs} ${texts[other]}`
   button.hidden = false
   button.addEventListener('click', async () => {
     await post('/auth/demo', { role: other })

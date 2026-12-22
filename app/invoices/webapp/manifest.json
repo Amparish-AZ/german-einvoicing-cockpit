@@ -38,10 +38,11 @@
           "options": { "settings": {
             "contextPath": "/Invoices",
             "initialLoad": "Enabled",
+            "variantManagement": "None",
             "navigation": { "Invoices": { "detail": { "route": "InvoicesDetails" } } },
             "controlConfiguration": {
               "@com.sap.vocabularies.UI.v1.LineItem": { 
-                "tableSettings": { "type": "ResponsiveTable", "selectionMode": "Multi" },
+                "tableSettings": { "type": "ResponsiveTable", "enableExport": false, "selectionMode": "Multi" },
                 "actions": {
                   "importXRechnung": {
                     "text": "{i18n>importButton}",
@@ -62,11 +63,11 @@
             "sectionLayout": "Page",
             "controlConfiguration": {
               "lines/@com.sap.vocabularies.UI.v1.LineItem": {
-                "tableSettings": { "type": "ResponsiveTable", "creationMode": { "name": "Inline" } }
+                "tableSettings": { "type": "ResponsiveTable", "enableExport": false, "creationMode": { "name": "Inline" } }
               },
-              "messages/@com.sap.vocabularies.UI.v1.LineItem": { "tableSettings": { "type": "ResponsiveTable", "selectionMode": "None" } },
-              "vatTotals/@com.sap.vocabularies.UI.v1.LineItem": { "tableSettings": { "type": "ResponsiveTable", "selectionMode": "None" } },
-              "history/@com.sap.vocabularies.UI.v1.LineItem": { "tableSettings": { "type": "ResponsiveTable", "selectionMode": "None" } }
+              "messages/@com.sap.vocabularies.UI.v1.LineItem": { "tableSettings": { "type": "ResponsiveTable", "enableExport": false, "selectionMode": "None" } },
+              "vatTotals/@com.sap.vocabularies.UI.v1.LineItem": { "tableSettings": { "type": "ResponsiveTable", "enableExport": false, "selectionMode": "None" } },
+              "history/@com.sap.vocabularies.UI.v1.LineItem": { "tableSettings": { "type": "ResponsiveTable", "enableExport": false, "selectionMode": "None" } }
             }
           } }
         }

@@ -8,45 +8,89 @@
   <link rel="stylesheet" href="/start/style.css">
   <script src="/start/start.js" defer></script>
 </head>
+<!-- Every text exists twice. start.js shows the language of the visitor and hides the other one. -->
 <body class="start">
 <main>
-  <h1>German E-Invoicing Cockpit</h1>
-  <p>Checks German B2B invoices, explains every problem in German and English, and exports valid invoices as
-    XRechnung 3.0. Built with SAP CAP, OData V4 and Fiori elements, with the same rules in ABAP.</p>
+  <p class="language">
+    <button type="button" data-language="en" lang="en">English</button>
+    <button type="button" data-language="de" lang="de">Deutsch</button>
+  </p>
+
+  <div lang="en">
+    <h1>Find and fix mistakes in German e&#8209;invoices</h1>
+    <p class="lead">An e-invoice is a file that a computer can read, not a PDF or paper. From 2027, more and more
+      companies in Germany must send their invoices this way. If one detail is missing, the file can be rejected. This app finds the mistake, tells you how to fix it,
+      and creates a correct file.</p>
+  </div>
+  <div lang="de">
+    <h1>Fehler in E&#8209;Rechnungen finden und beheben</h1>
+    <p class="lead">Eine E-Rechnung ist eine Datei, die ein Computer lesen kann, also kein PDF und kein Papier.
+      Ab 2027 müssen immer mehr Unternehmen in Deutschland ihre Rechnungen so verschicken. Fehlt eine Angabe, kann die Datei abgelehnt werden. Diese App findet den Fehler, sagt Ihnen, wie Sie ihn beheben,
+      und erstellt eine korrekte Datei.</p>
+  </div>
+
+  <ol class="steps">
+    <li><strong lang="en">Check</strong><strong lang="de">Prüfen</strong>
+      <span lang="en">Press one button. The app finds the mistake.</span>
+      <span lang="de">Ein Klick, und die App findet den Fehler.</span></li>
+    <li><strong lang="en">Fix</strong><strong lang="de">Korrigieren</strong>
+      <span lang="en">Fill in what is missing. The app tells you where.</span>
+      <span lang="de">Fehlendes ergänzen. Die App zeigt Ihnen, wo.</span></li>
+    <li><strong lang="en">Export</strong><strong lang="de">Exportieren</strong>
+      <span lang="en">Get the finished e-invoice as a file.</span>
+      <span lang="de">Die fertige E-Rechnung als Datei erhalten.</span></li>
+  </ol>
 
   <section id="demo">
-    <div class="buttons">
-      <button type="button" class="main" data-role="clerk" data-language="en">Try the demo in English</button>
-      <button type="button" data-role="clerk" data-language="de" lang="de">Demo auf Deutsch testen</button>
-    </div>
-    <p>No account needed. You get your own copy of 17 sample invoices, which nobody else can see.</p>
-
-    <h2>Try it in one minute</h2>
-    <ol>
-      <li>Open invoice <strong>RE-2027-0013</strong> and choose <strong>Check</strong>. The phone number is missing.</li>
-      <li>Choose <strong>Edit</strong>, enter a phone number under <em>Contact and Payment</em>, and <strong>Save</strong>.</li>
-      <li>Choose <strong>Check</strong> again, then <strong>Export XRechnung</strong>. <em>History</em> shows every step.</li>
-      <li>Switch to the auditor role at the top. An auditor can read everything and change nothing.</li>
-    </ol>
-    <p id="fresh" hidden>Want to start again? <button id="reset" type="button">Reset my sample invoices</button></p>
-
-    <p class="note"><strong>Learning demo with invented data.</strong> Not for productive use, and not tax advice.
-      Your copy is deleted after about seven days. Please do not enter real names or bank details.<br>
-      <span lang="de"><strong>Lerndemo mit erfundenen Daten.</strong> Bitte keine echten Namen oder Bankdaten eingeben.</span></p>
+    <p class="buttons">
+      <button type="button" class="main" id="try">
+        <span lang="en">Start the 2-minute demo</span><span lang="de">2-Minuten-Demo starten</span></button>
+      <button type="button" class="main" id="continue" hidden>
+        <span lang="en">Continue my demo</span><span lang="de">Meine Demo fortsetzen</span></button>
+      <button type="button" id="again" hidden>
+        <span lang="en">Start again from the beginning</span><span lang="de">Noch einmal von vorn beginnen</span></button>
+    </p>
+    <p class="hint">
+      <span lang="en">No sign-up. You work with invented invoices, and a guide shows you each step.</span>
+      <span lang="de">Ohne Anmeldung. Sie arbeiten mit erfundenen Rechnungen, und eine Anleitung zeigt Ihnen jeden Schritt.</span></p>
   </section>
-
   <p id="status" role="status"></p>
 
   <details>
-    <summary>Sign in with an account</summary>
+    <summary><span lang="en">For developers: how it is built</span><span lang="de">Für Entwickler: So ist die App gebaut</span></summary>
+    <ul lang="en">
+      <li>SAP CAP (Node.js), OData V4 and SAP Fiori elements, with SQLite or PostgreSQL</li>
+      <li>37 checks, also written as ABAP classes with ABAP Unit tests</li>
+      <li>Exported files are tested with the official KoSIT validator for XRechnung 3.0</li>
+      <li>Roles, a private workspace for each visitor, and a history of every change</li>
+    </ul>
+    <ul lang="de">
+      <li>SAP CAP (Node.js), OData V4 und SAP Fiori elements, mit SQLite oder PostgreSQL</li>
+      <li>37 Prüfungen, auch als ABAP-Klassen mit ABAP-Unit-Tests</li>
+      <li>Exportierte Dateien werden mit dem offiziellen KoSIT-Validator für XRechnung 3.0 getestet</li>
+      <li>Rollen, ein eigener Arbeitsbereich für jeden Besucher und ein Verlauf aller Änderungen</li>
+    </ul>
+    <p><a href="https://github.com/Amparish-AZ/german-einvoicing-cockpit">
+      <span lang="en">Source code on GitHub</span><span lang="de">Quellcode auf GitHub</span></a></p>
+  </details>
+
+  <details id="account">
+    <summary><span lang="en">I have an account</span><span lang="de">Ich habe ein Konto</span></summary>
     <form id="login">
-      <label>Name <input name="name" autocomplete="username" required></label>
-      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
-      <button>Sign in</button>
+      <label><span lang="en">Name</span><span lang="de">Name</span>
+        <input name="name" autocomplete="username" required></label>
+      <label><span lang="en">Password</span><span lang="de">Passwort</span>
+        <input name="password" type="password" autocomplete="current-password" required></label>
+      <button><span lang="en">Sign in</span><span lang="de">Anmelden</span></button>
     </form>
   </details>
 
-  <p><a href="https://github.com/Amparish-AZ/german-einvoicing-cockpit">Source code on GitHub</a></p>
+  <p class="note">
+    <span lang="en">This is a learning project with invented data. It is not for real invoices and gives no tax advice.
+      Your demo data is deleted after about seven days. Please do not enter real names or bank details.</span>
+    <span lang="de">Dies ist ein Lernprojekt mit erfundenen Daten. Es ist nicht für echte Rechnungen gedacht und keine
+      Steuerberatung. Ihre Demodaten werden nach etwa sieben Tagen gelöscht. Bitte geben Sie keine echten Namen oder
+      Bankdaten ein.</span></p>
 </main>
 </body>
 </html>
