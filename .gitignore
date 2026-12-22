@@ -1,0 +1,5 @@
+node_modules/
+.kosit/
+out/
+*.log
+.DS_Store
