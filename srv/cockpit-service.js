@@ -115,6 +115,12 @@ module.exports = class CockpitService extends cds.ApplicationService {
       return result(invoice.ID)
     })
 
+    this.on('checkAllNew', async req => {
+      const newInvoices = await invoices.readNewInvoices(workspaceOf(req))
+      for (const invoice of newInvoices) await check(req, invoice)
+      return newInvoices.length
+    })
+
     this.on('recalculate', Invoices, async req => {
       const invoice = await load(req)
       refuseExported(req, invoice)

@@ -14,7 +14,11 @@
   "sap.ui": { "technology": "UI5", "deviceTypes": { "desktop": true, "tablet": true, "phone": true } },
   "sap.ui5": {
     "flexEnabled": false,
-    "dependencies": { "minUI5Version": "1.136.0", "libs": { "sap.m": {}, "sap.ui.core": {}, "sap.fe.templates": {} } },
+    "dependencies": { "minUI5Version": "1.136.0", "libs": { "sap.m": {}, "sap.ui.core": {}, "sap.fe.templates": {}, "sap.f": {}, "sap.suite.ui.microchart": {} } },
+    "resources": { "css": [{ "uri": "css/overview.css" }] },
+    "extends": { "extensions": { "sap.ui.controllerExtensions": {
+      "sap.fe.templates.ListReport.ListReportController": { "controllerName": "erechnung.cockpit.ext.ListFilter" }
+    } } },
     "contentDensities": { "compact": true, "cozy": true },
     "models": {
       "i18n": {
@@ -30,6 +34,7 @@
     "routing": {
       "routes": [
         { "name": "InvoicesList", "pattern": ":?query:", "target": "InvoicesList" },
+        { "name": "Overview", "pattern": "Overview:?query:", "target": "Overview" },
         { "name": "InvoicesDetails", "pattern": "Invoices({key}):?query:", "target": "InvoicesDetails" }
       ],
       "targets": {
@@ -53,6 +58,14 @@
                 }
               }
             }
+          } }
+        },
+        "Overview": {
+          "type": "Component", "id": "Overview", "name": "sap.fe.core.fpm",
+          "options": { "settings": {
+            "contextPath": "/Invoices",
+            "viewName": "erechnung.cockpit.ext.Overview",
+            "navigation": { "Invoices": { "detail": { "route": "InvoicesDetails" } } }
           } }
         },
         "InvoicesDetails": {

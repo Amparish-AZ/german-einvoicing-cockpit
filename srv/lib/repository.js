@@ -29,6 +29,13 @@ async function readInvoice(ID, workspace) {
   return { ...row, status: row.status_code, seller: nest(row, 'seller'), buyer: nest(row, 'buyer'), lines, vatTotals }
 }
 
+async function readNewInvoices(workspace) {
+  const rows = await SELECT.from(INVOICES).columns('ID').where({ workspace, status_code: 'NEW' }).orderBy('invoiceNo')
+  const list = []
+  for (const { ID } of rows) list.push(await readInvoice(ID, workspace))
+  return list
+}
+
 /** A seller is recognised by VAT ID or, without one, by name. */
 async function isInvoiceNoTaken({ ID = null, workspace, invoiceNo, seller }) {
   if (!invoiceNo) return false
@@ -89,5 +96,6 @@ async function addHistory({ ID, workspace, invoiceNo }, user, event, changes = [
 }
 
 module.exports = {
-  readInvoice, isInvoiceNoTaken, countInvoices, createInvoices, updateHeader, replaceMessages, saveAmounts, addHistory
+  readInvoice, readNewInvoices, isInvoiceNoTaken, countInvoices, createInvoices, updateHeader, replaceMessages, saveAmounts,
+  addHistory
 }

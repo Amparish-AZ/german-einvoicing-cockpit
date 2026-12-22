@@ -77,13 +77,14 @@ entity VatTotals : cuid {
 }
 
 entity Messages : cuid {
-  invoice  : Association to Invoices;
-  position : Integer;
-  ruleId   : String(30);
-  severity : String(1) enum { error = 'E'; warning = 'W'; };
-  field    : String(20);
-  textEn   : String(400);
-  textDe   : String(400);
+  invoice   : Association to Invoices;
+  position  : Integer;
+  ruleId    : String(30);
+  severity  : String(1) enum { error = 'E'; warning = 'W'; };
+  field     : String(20);
+  fieldInfo : Association to InvoiceFields on fieldInfo.code = field;
+  textEn    : String(400);
+  textDe    : String(400);
 }
 
 /** One row per event, or per changed field. Rows are only added, never changed. */
@@ -127,6 +128,32 @@ entity Statuses : CodeList {
       criticality : Integer;
 }
 
+/** The parts of an invoice a message can point to, such as BT-42 for the phone number. */
+entity InvoiceFields : CodeList {
+  key code : String(20);
+      area : Association to Areas;
+}
+
+/** Groups the fields for the overview: seller, buyer, amounts and so on. */
+entity Areas : CodeList { key code : String(10); }
+
 entity TypeCodes : CodeList { key code : TypeCode; }
 
 entity Units : CodeList { key code : UnitCode; }
+
+// ---- Figures for the overview --------------------------------------------------------------------
+
+/** How many invoices have which status, and what they are worth. A correction replaces its original, so its amount does not count again. */
+entity StatusFigures as select from Invoices {
+  key workspace,
+  key status.code as status : String(10),
+      count(*) as invoices : Integer,
+      sum(case when typeCode = '384' then 0 else grossTotal end) as grossTotal : Amount
+} group by workspace, status.code;
+
+/** How many invoices have a mistake in which area. Warnings do not count. */
+entity AreaFigures as select from Messages {
+  key invoice.workspace as workspace,
+  key fieldInfo.area.code as area : String(10),
+      count(distinct invoice.ID) as invoices : Integer
+} where severity = 'E' group by invoice.workspace, fieldInfo.area.code;

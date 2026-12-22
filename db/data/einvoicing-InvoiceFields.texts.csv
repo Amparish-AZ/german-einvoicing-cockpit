@@ -1,0 +1,38 @@
+code;locale;name
+BG-3;de;Ursprüngliche Rechnung
+BG-6;de;Kontaktdaten
+BG-16;de;Zahlungsangaben
+BG-25;de;Positionen
+BT-1;de;Rechnungsnummer
+BT-2;de;Rechnungsdatum
+BT-9;de;Fälligkeitsdatum
+BT-10;de;Käuferreferenz
+BT-27;de;Name des Verkäufers
+BT-31;de;USt-IdNr. des Verkäufers
+BT-34;de;E-Mail für Rechnungen des Verkäufers
+BT-35;de;Straße des Verkäufers
+BT-37;de;Ort des Verkäufers
+BT-38;de;Postleitzahl des Verkäufers
+BT-40;de;Land
+BT-41;de;Ansprechpartner
+BT-42;de;Telefon des Ansprechpartners
+BT-43;de;E-Mail des Ansprechpartners
+BT-44;de;Name des Käufers
+BT-48;de;USt-IdNr. des Käufers
+BT-49;de;E-Mail für Rechnungen des Käufers
+BT-50;de;Straße des Käufers
+BT-52;de;Ort des Käufers
+BT-53;de;Postleitzahl des Käufers
+BT-72;de;Lieferdatum
+BT-84;de;IBAN
+BT-106;de;Nettosumme
+BT-110;de;Umsatzsteuer gesamt
+BT-112;de;Bruttosumme
+BT-116;de;Nettobetrag je Steuersatz
+BT-117;de;Umsatzsteuer je Steuersatz
+BT-119;de;Steuersatz in der Summe
+BT-129;de;Menge
+BT-131;de;Positionsbetrag
+BT-146;de;Einzelpreis
+BT-152;de;Steuersatz
+BT-153;de;Bezeichnung der Position

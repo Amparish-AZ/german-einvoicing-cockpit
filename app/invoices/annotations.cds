@@ -100,7 +100,11 @@ annotate CockpitService.VatTotals with {
 };
 
 annotate CockpitService.Messages with {
-  ruleId @title: '{i18n>Rule}'; field @title: '{i18n>Field}'; text @title: '{i18n>Message}' @UI.MultiLineText;
+  ruleId @title: '{i18n>Rule}'; text @title: '{i18n>Message}' @UI.MultiLineText;
+};
+
+annotate CockpitService.Messages with {
+  field @title: '{i18n>Field}' @Common: { Text: fieldInfo.name, TextArrangement: #TextFirst };
 };
 
 annotate CockpitService.History with {

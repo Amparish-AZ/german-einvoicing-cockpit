@@ -238,3 +238,36 @@ test('a reset removes changes, open drafts and extra invoices', async () => {
   assert.equal(data.value.length, 17)
   assert.ok(data.value.every(invoice => invoice.status_code === 'NEW' && !invoice.HasDraftEntity))
 })
+
+test('the overview counts invoices, amounts and mistakes', async () => {
+  const { headers } = await POST('/auth/demo', { role: 'clerk' }, { headers: { cookie: '' } }) // a fresh workspace
+  const options = { headers: { cookie: headers.getSetCookie()[0].split(';')[0] } }
+  const figures = async name => (await GET(`${API}/${name}`, options)).data.value
+  const statuses = async () => Object.fromEntries((await figures('StatusFigures')).map(row => [row.status, row.invoices]))
+
+  assert.deepEqual(await statuses(), { NEW: 17 })
+  assert.deepEqual(await figures('AreaFigures'), [])
+  assert.equal((await POST(`${API}/checkAllNew`, {}, options)).data.value, 17)
+  assert.deepEqual(await statuses(), { ERROR: 14, READY: 3 })
+  const areas = Object.fromEntries((await figures('AreaFigures')).map(row => [row.area, row.invoices]))
+  assert.deepEqual(areas, { AMOUNTS: 3, BUYER: 2, INVOICE: 3, PAYMENT: 1, SELLER: 5 })
+  assert.equal((await POST(`${API}/checkAllNew`, {}, options)).data.value, 0, 'nothing is left to check')
+
+  // A correction is counted as an invoice, but its amount is not added again.
+  const total = async () => (await figures('StatusFigures')).reduce((sum, row) => sum + Number(row.grossTotal), 0)
+  const before = await total()
+  const valid = (await GET(`${API}/Invoices?$filter=invoiceNo eq 'RE-2027-0001'`, options)).data.value[0]
+  await run(valid.ID, 'exportXml', options)
+  assert.equal((await run(valid.ID, 'createCorrection', options)).status, 200)
+  assert.deepEqual(await statuses(), { ERROR: 14, EXPORTED: 1, NEW: 1, READY: 2 })
+  assert.equal(await total(), before)
+})
+
+test('every field a rule can report has a name and an area', async () => {
+  const known = (await GET(`${API}/InvoiceFields?$expand=area`)).data.value
+  const source = ['required-fields', 'amounts', 'plausibility']
+    .map(name => fs.readFileSync(path.join(__dirname, `../srv/lib/rules/${name}.js`), 'utf8')).join()
+  for (const [, code] of source.matchAll(/'(B[TG]-\d+)'/g)) {
+    assert.ok(known.find(field => field.code === code)?.area?.name, code)
+  }
+})

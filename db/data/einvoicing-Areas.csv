@@ -1,0 +1,6 @@
+code;name
+INVOICE;Invoice data
+SELLER;Seller
+BUYER;Buyer
+AMOUNTS;Lines and amounts
+PAYMENT;Payment
