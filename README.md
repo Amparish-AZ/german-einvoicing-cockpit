@@ -17,8 +17,7 @@ npm install
 npm start
 ```
 
-Then open <http://localhost:4004/invoices/webapp/index.html>.
-For German, open <http://localhost:4004/invoices/webapp/index.html?sap-language=de>.
+Then open <http://localhost:4004> and choose English or German.
 
 The data lives in memory, so every start begins with the same 17 sample invoices.
 
@@ -40,9 +39,20 @@ The data lives in memory, so every start begins with the same 17 sample invoices
 
 GitHub runs the first three on every push.
 
+## Online demo
+
+`render.yaml` holds the settings for a free demo on [Render](https://render.com).
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Amparish-AZ/german-einvoicing-cockpit)
+
+- The free server sleeps after 15 quiet minutes. The next visitor then waits about a minute.
+- All visitors share the same sample invoices. They are reset after 15 quiet minutes, or with the button on the start page.
+- The demo is only for trying the app. SAP's developer licence for CAP does not allow productive use on such a server.
+
 ## How it is built
 
 ```
+app/index.html      The start page
 app/invoices        Screens. annotations.cds describes them; Fiori elements builds the pages
 srv/cockpit-service The OData service: status logic and actions
 srv/lib/rules       The rules. They know nothing about the database or the screens

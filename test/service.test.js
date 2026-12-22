@@ -151,3 +151,17 @@ test('a new invoice starts with the demo seller and can be completed', async () 
   assert.equal((await run(draft.ID, 'validate')).data.status_code, 'READY')
   assert.equal((await run(draft.ID, 'exportXml')).data.status_code, 'EXPORTED')
 })
+
+test('a reset removes changes, open drafts and extra invoices', async () => {
+  await POST(`${API}/resetDemoData`, {})
+  const { ID } = await byNumber('RE-2027-0002')
+  await POST(`${one(ID)}/CockpitService.draftEdit`, { PreserveChanges: false })
+  await POST(`${API}/Invoices`, {})
+  assert.ok((await GET(`${API}/Invoices?$filter=IsActiveEntity eq false`)).data.value.length >= 2)
+
+  assert.equal((await POST(`${API}/resetDemoData`, {})).status, 204)
+  assert.equal((await GET(`${API}/Invoices?$filter=IsActiveEntity eq false`)).data.value.length, 0)
+  const { data } = await GET(`${API}/Invoices`)
+  assert.equal(data.value.length, 17)
+  assert.ok(data.value.every(invoice => invoice.status_code === 'NEW' && !invoice.HasDraftEntity))
+})

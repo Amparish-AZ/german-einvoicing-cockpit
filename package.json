@@ -29,6 +29,7 @@
   },
   "cds": {
     "requires": {
+      "auth": "dummy",
       "db": {
         "kind": "sqlite",
         "credentials": {

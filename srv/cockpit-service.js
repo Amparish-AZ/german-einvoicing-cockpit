@@ -9,7 +9,7 @@ const today = () => new Date().toISOString().slice(0, 10)
 
 module.exports = class CockpitService extends cds.ApplicationService {
   init() {
-    const { Invoices, InvoiceLines } = this.entities
+    const { Invoices, InvoiceLines, VatTotals, Messages } = this.entities
 
     /** Loads the invoice an action was called for. */
     const load = async req => {
@@ -94,6 +94,8 @@ module.exports = class CockpitService extends cds.ApplicationService {
 
     this.on('resetDemoData', async () => {
       await invoices.deleteAll()
+      const drafts = [Messages, VatTotals, InvoiceLines, Invoices].map(entity => entity.drafts)
+      for (const entity of [...drafts, 'DRAFT.DraftAdministrativeData']) await cds.ql.DELETE.from(entity)
       for (const sample of samples) await invoices.createInvoice(sample)
     })
 
