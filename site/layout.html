@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="{{language}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="{{description}}">
+  <meta name="theme-color" content="#ffd21f">
+  <title>{{title}}</title>
+  <link rel="icon" href="/site/img/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="/site/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site/site.css">
+  <script src="/site/site.js" defer></script>
+</head>
+<body class="page-{{page}}">
+<a class="skip" href="#content">{{skip}}</a>
+<header class="top">
+  <a class="logo" href="/{{language}}/"><img src="/site/img/logo.svg" alt="" width="32" height="32">E-Rechnung Cockpit</a>
+  <button type="button" id="menu-button" aria-expanded="false" aria-controls="menu">{{menu}}</button>
+  <div id="menu">
+    <nav>
+      {{links}}
+    </nav>
+    <a href="/{{other}}/{{page}}" lang="{{other}}" hreflang="{{other}}">{{otherName}}</a>
+    <a href="/{{language}}/sign-in">{{sign-in}}</a>
+    <button type="button" class="main small" data-demo>{{demo}}</button>
+  </div>
+</header>
+<main id="content">
+{{content}}
+</main>
+<footer class="band dark">
+  <a class="logo" href="/{{language}}/"><img src="/site/img/logo.svg" alt="" width="32" height="32">E-Rechnung Cockpit</a>
+  <nav>
+      {{links}}
+  </nav>
+  <a href="https://github.com/Amparish-AZ/german-einvoicing-cockpit">{{code}}</a>
+  <p>{{note}}</p>
+</footer>
+<p id="status" role="status" hidden></p>
+</body>
+</html>

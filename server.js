@@ -3,6 +3,7 @@ const helmet = require('helmet')
 const session = require('./srv/web/session')
 const workspaces = require('./srv/web/workspaces')
 const { usePostgres } = require('./srv/web/database')
+const pages = require('./srv/web/pages')
 const { router, limit } = require('./srv/web/routes')
 
 if (process.env.DATABASE_URL) {
@@ -37,9 +38,10 @@ cds.once('bootstrap', app => {
       }
     }
   }))
+  app.use(pages)
   app.use('/auth', router)
   app.use('/odata', limit(600, 1))
-  // Without a session, the invoice screens lead to the start page.
+  // Without a session, the invoice screens lead to the home page.
   app.get(['/invoices/webapp', '/invoices/webapp/index.html'], (req, res, next) => (session.read(req) ? next() : res.redirect('/')))
 })
 

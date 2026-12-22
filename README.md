@@ -17,8 +17,8 @@ npm install
 npm start
 ```
 
-Then open <http://localhost:4004> and choose **Start the 2-minute demo**. You get your own copy of 17 sample invoices. The data lives in memory, so it is gone when you stop
-the app. See *Permanent database* to keep it.
+Then open <http://localhost:4004> and choose **Start the demo**. You get your own copy of 17 sample invoices. The data
+lives in memory, so it is gone when you stop the app. See *Permanent database* to keep it.
 
 ## Try it: fix a broken invoice
 
@@ -84,7 +84,9 @@ To run the service tests on PostgreSQL, set `DATABASE_URL` to an **empty test da
 ## How it is built
 
 ```
-app/index.html      The start page. app/start holds its script, the bar and the guide above the screens
+site                The text of the website, in English and German. srv/web/pages.js builds the pages
+app/site            Styles, script, fonts and pictures of the website
+app/guide           The bar and the guide above the screens
 app/invoices        Screens. annotations.cds describes them; Fiori elements builds the pages
 srv/cockpit-service The OData service: status logic and actions
 srv/web             Sign-in, sessions, workspaces and the database connection

@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>E-Rechnung Cockpit</title>
-  <link rel="stylesheet" href="/start/style.css">
+  <link rel="icon" href="/site/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/guide/style.css">
   <!-- SAPUI5 comes from SAP's public server, so the screens need an internet connection. -->
   <script id="sap-ui-bootstrap"
     src="https://ui5.sap.com/1.154.0/resources/sap-ui-core.js"
@@ -14,13 +15,13 @@
     data-sap-ui-resource-roots='{ "erechnung.cockpit": "./" }'
     data-sap-ui-on-init="module:sap/ui/core/ComponentSupport"
     data-sap-ui-frame-options="trusted"></script>
-  <script src="/start/bar.js" defer></script>
-  <script src="/start/guide.js" defer></script>
+  <script src="/guide/bar.js" defer></script>
+  <script src="/guide/guide.js" defer></script>
 </head>
 <body class="sapUiBody sapUiSizeCompact" id="content">
 <div class="app">
   <header class="bar">
-    <a href="/">E-Rechnung Cockpit</a>
+    <a href="/"><img src="/site/img/logo.svg" alt="" width="28" height="28">E-Rechnung Cockpit</a>
     <span id="who"></span>
     <button id="switch-role" type="button" hidden></button>
     <button id="toggle-guide" type="button"></button>
