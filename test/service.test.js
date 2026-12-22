@@ -226,6 +226,23 @@ test('a file the app cannot store completely is refused', async () => {
   assert.equal((await GET(`${API}/Invoices?$count=true`)).data.value.length, value.length, 'nothing was saved')
 })
 
+test('an exported invoice can be downloaded as ZUGFeRD PDF and imported again', async () => {
+  const { ID } = await byNumber('RE-2027-0013') // exported by an earlier test
+  const file = await GET(`${one(ID)}/pdfFile`, { responseType: 'arraybuffer' })
+  assert.match(file.headers['content-type'], /application\/pdf/)
+  assert.match(file.headers['content-disposition'], /RE-2027-0013\.pdf/)
+
+  const importPdf = data => POST(`${API}/importZugferd`, { pdf: Buffer.from(data).toString('base64') })
+  const { status, data } = await importPdf(file.data)
+  assert.equal(status, 200, JSON.stringify(data))
+  assert.equal(data.invoiceNo, 'RE-2027-0013')
+  assert.deepEqual((await messagesOf(data.ID)).filter(({ severity }) => severity === 'E').map(({ ruleId }) => ruleId), ['ZDE-03'],
+    'the only mistake is that the number is used twice')
+  const refused = await importPdf('%PDF-1.7')
+  assert.equal(refused.status, 400)
+  assert.match(refused.data.error.message, /no invoice data/)
+})
+
 test('a reset removes changes, open drafts and extra invoices', async () => {
   const { ID } = await byNumber('RE-2027-0004')
   await POST(`${one(ID)}/CockpitService.draftEdit`, { PreserveChanges: false })

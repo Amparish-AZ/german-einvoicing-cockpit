@@ -124,6 +124,7 @@ test('an auditor can read everything and change nothing', async () => {
     ['patch', one(invoice.ID), { buyerReference: 'changed' }], ['delete', one(invoice.ID)],
     ['post', `${API}/Invoices`, {}], ['post', `${API}/InvoiceLines`, {}],
     ['post', `${API}/importXRechnung`, { xml: '<a/>' }],
+    ['post', `${API}/importZugferd`, { pdf: '' }],
     ...['draftEdit', 'validate', 'recalculate', 'exportXml', 'createCorrection'].map(action =>
       ['post', `${one(invoice.ID)}/CockpitService.${action}`, {}])
   ]) assert.equal((await auditor(method, url, data)).status, 403, `${method} ${url}`)

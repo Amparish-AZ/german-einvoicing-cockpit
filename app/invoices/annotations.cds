@@ -29,6 +29,9 @@ annotate CockpitService.Invoices with @title: '{i18n>Invoice}' {
   xmlFileName         @title: '{i18n>XmlFileName}';
   xmlFile             @title: '{i18n>XmlFile}' @Core.MediaType: 'application/xml'
                       @Core.ContentDisposition: { Filename: xmlFileName, Type: 'attachment' };
+  pdfFileName         @title: '{i18n>XmlFileName}';
+  pdfFile             @title: '{i18n>PdfFile}' @Core.MediaType: 'application/pdf'
+                      @Core.ContentDisposition: { Filename: pdfFileName, Type: 'attachment' };
   statusCriticality   @UI.Hidden;
   canCheck            @UI.Hidden;
   canExport           @UI.Hidden;
@@ -161,7 +164,7 @@ annotate CockpitService.Invoices with @(
     { $Type: 'UI.CollectionFacet', ID: 'General', Label: '{i18n>General}', Facets: [
       { $Type: 'UI.ReferenceFacet', Label: '{i18n>Invoice}', Target: '@UI.FieldGroup#Invoice' },
       { $Type: 'UI.ReferenceFacet', Label: '{i18n>Totals}',  Target: '@UI.FieldGroup#Totals' },
-      { $Type: 'UI.ReferenceFacet', Label: '{i18n>XmlFile}', Target: '@UI.FieldGroup#Export', ![@UI.Hidden]: {$edmJson: {$Not: {$Path: 'isExported'}}} }
+      { $Type: 'UI.ReferenceFacet', Label: '{i18n>Files}', Target: '@UI.FieldGroup#Export', ![@UI.Hidden]: {$edmJson: {$Not: {$Path: 'isExported'}}} }
     ] },
     { $Type: 'UI.ReferenceFacet', ID: 'Lines', Label: '{i18n>Lines}', Target: 'lines/@UI.LineItem' },
     { $Type: 'UI.ReferenceFacet', ID: 'VatTotals', Label: '{i18n>VatTotals}', Target: 'vatTotals/@UI.LineItem' },
@@ -177,7 +180,7 @@ annotate CockpitService.Invoices with @(
     { Value: issueDate }, { Value: deliveryDate }, { Value: dueDate }
   ] },
   UI.FieldGroup #Totals: { Data: [ { Value: netTotal }, { Value: vatTotal }, { Value: grossTotal } ] },
-  UI.FieldGroup #Export: { Data: [ { Value: xmlFile }, { Value: exportedAt } ] },
+  UI.FieldGroup #Export: { Data: [ { Value: xmlFile }, { Value: pdfFile }, { Value: exportedAt } ] },
   UI.FieldGroup #Buyer: { Data: [
     { Value: buyer_name }, { Value: buyer_street }, { Value: buyer_postalCode }, { Value: buyer_city },
     { Value: buyer_country }, { Value: buyer_endpointId }, { Value: buyer_vatId }

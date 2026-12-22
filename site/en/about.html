@@ -16,14 +16,14 @@
     <li><strong>Screens</strong>SAP Fiori elements. The pages are described with annotations, with very little screen code.</li>
     <li><strong>Service</strong>SAP CAP on Node.js with OData V4. It saves drafts and controls who may do what.</li>
     <li><strong>Rules</strong>{{ruleCount}} checks in JavaScript, and the same checks again as ABAP classes.</li>
-    <li><strong>File</strong>XRechnung 3.0 as XML. An importer reads such files back in.</li>
+    <li><strong>File</strong>XRechnung 3.0 as XML, and ZUGFeRD as PDF with the data inside. An importer reads both back in.</li>
   </ol>
 </section>
 
 <section class="band">
   <h2>How it is tested</h2>
   <dl class="list">
-    <div><dt>Official validator</dt><dd>The open source KoSIT validator, which checks files against the official XRechnung rules, accepts all 12 invoices that the tests export.</dd></div>
+    <div><dt>Official validator</dt><dd>The open source KoSIT validator, which checks files against the official XRechnung rules, accepts all 12 invoices that the tests export, in both data formats.</dd></div>
     <div><dt>ABAP and JavaScript agree</dt><dd>The tests give the same invoices to both versions of the rules, including 300 random ones, and compare every message.</dd></div>
     <div><dt>Every change on GitHub</dt><dd>The tests for the rules, the service, the access rights, the ABAP classes and the validator run again after each change.</dd></div>
     <div><dt>Access and safety</dt><dd>Separate tests try to read or change the invoices of other visitors, and to change data as an auditor. The app refuses.</dd></div>

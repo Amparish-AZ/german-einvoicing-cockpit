@@ -50,6 +50,8 @@ entity Invoices : cuid, managed {
   exportedAt         : Timestamp;
   xmlFileName        : String(60);
   xmlFile            : LargeBinary;
+  pdfFileName        : String(60);
+  pdfFile            : LargeBinary;
   lines              : Composition of many InvoiceLines on lines.invoice = $self;
   vatTotals          : Composition of many VatTotals on vatTotals.invoice = $self;
   messages           : Composition of many Messages on messages.invoice = $self;

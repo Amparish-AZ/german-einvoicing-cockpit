@@ -8,8 +8,8 @@ const FIRST = 'RE-2027-0013'
 const GUIDE = {
   en: {
     steps: ['Check', 'Fix', 'Export'],
-    hide: 'Hide guide', show: 'Show guide', openFirst: `Open invoice ${FIRST}`, download: 'Download the e-invoice', list: 'Try another invoice',
-    buttons: { check: 'Check', checkAll: 'Check all new invoices', edit: 'Edit', save: 'Save', recalculate: 'Recalculate', export: 'Export XRechnung' },
+    hide: 'Hide guide', show: 'Show guide', openFirst: `Open invoice ${FIRST}`, download: 'Download the XRechnung', pdf: 'Download as PDF (ZUGFeRD)', list: 'Try another invoice',
+    buttons: { check: 'Check', checkAll: 'Check all new invoices', edit: 'Edit', save: 'Save', recalculate: 'Recalculate', export: 'Export' },
     listTitle: 'Choose an invoice',
     listText: 'These are sample invoices. One is correct, and each of the others has a mistake. Click a row to open it.',
     overviewTitle: 'All invoices at a glance',
@@ -31,15 +31,15 @@ const GUIDE = {
     fillTitle: 'Correct the marked field',
     saveText: 'Then press "Save" at the bottom.',
     exportTitle: 'No mistakes found',
-    exportText: 'Press "Export XRechnung" to create the finished e-invoice.',
+    exportText: 'Press "Export" to create the finished e-invoice.',
     exportWarning: 'The invoice can be exported, but there is a hint:',
     doneTitle: 'Done! You created a valid German e-invoice',
-    doneText: 'This file is what a company would send to its customer. The invoice is now locked, so that nobody can change it. "History" shows every step you took.'
+    doneText: 'The XRechnung is made for computers. People can read the PDF too, and it contains the same data. The invoice is now locked.'
   },
   de: {
     steps: ['Prüfen', 'Korrigieren', 'Exportieren'],
-    hide: 'Anleitung ausblenden', show: 'Anleitung zeigen', openFirst: `Rechnung ${FIRST} öffnen`, download: 'E-Rechnung herunterladen', list: 'Andere Rechnung ausprobieren',
-    buttons: { check: 'Prüfen', checkAll: 'Alle neuen Rechnungen prüfen', edit: 'Bearbeiten', save: 'Sichern', recalculate: 'Neu berechnen', export: 'XRechnung exportieren' },
+    hide: 'Anleitung ausblenden', show: 'Anleitung zeigen', openFirst: `Rechnung ${FIRST} öffnen`, download: 'XRechnung herunterladen', pdf: 'Als PDF herunterladen (ZUGFeRD)', list: 'Andere Rechnung ausprobieren',
+    buttons: { check: 'Prüfen', checkAll: 'Alle neuen Rechnungen prüfen', edit: 'Bearbeiten', save: 'Sichern', recalculate: 'Neu berechnen', export: 'Exportieren' },
     listTitle: 'Wählen Sie eine Rechnung',
     listText: 'Das sind Beispielrechnungen. Eine ist korrekt, jede andere enthält einen Fehler. Klicken Sie auf eine Zeile, um sie zu öffnen.',
     overviewTitle: 'Alle Rechnungen auf einen Blick',
@@ -61,10 +61,10 @@ const GUIDE = {
     fillTitle: 'Korrigieren Sie das markierte Feld',
     saveText: 'Drücken Sie dann unten auf "Sichern".',
     exportTitle: 'Keine Fehler gefunden',
-    exportText: 'Drücken Sie auf "XRechnung exportieren", um die fertige E-Rechnung zu erstellen.',
+    exportText: 'Drücken Sie auf "Exportieren", um die fertige E-Rechnung zu erstellen.',
     exportWarning: 'Die Rechnung kann exportiert werden, es gibt aber einen Hinweis:',
     doneTitle: 'Geschafft! Sie haben eine gültige deutsche E-Rechnung erstellt',
-    doneText: 'Diese Datei würde ein Unternehmen an seinen Kunden schicken. Die Rechnung ist jetzt gesperrt, damit niemand sie ändert. "Verlauf" zeigt jeden Ihrer Schritte.'
+    doneText: 'Die XRechnung ist für Computer. Das PDF können auch Menschen lesen, und es enthält dieselben Daten. Die Rechnung ist jetzt gesperrt.'
   }
 }[guideLanguage]
 
@@ -125,7 +125,7 @@ function nextStep({ user, invoice, isEditing, isList, isOverview, newInvoices })
       ? { step: 1, title: GUIDE.fillTitle, text: `${text} ${where} ${GUIDE.saveText}`, button: 'save', field }
       : { step: 1, title: GUIDE.newTitle, text: GUIDE.saveText, button: 'save' }
   }
-  if (invoice.status_code === 'EXPORTED') return { step: 3, title: GUIDE.doneTitle, text: GUIDE.doneText, links: ['download', 'list'] }
+  if (invoice.status_code === 'EXPORTED') return { step: 3, title: GUIDE.doneTitle, text: GUIDE.doneText, links: invoice.pdfFileName ? ['download', 'pdf', 'list'] : ['download', 'list'] }
   if (invoice.status_code === 'READY') {
     return { step: 2, title: GUIDE.exportTitle, text: `${message ? `${GUIDE.exportWarning} ${text} ` : ''}${GUIDE.exportText}`, button: 'export' }
   }
@@ -156,8 +156,9 @@ let user
 const create = (tag, text, className = '') => Object.assign(document.createElement(tag), { textContent: text, className })
 
 function link(kind, ID) {
-  const element = create('a', { first: GUIDE.openFirst, download: GUIDE.download, list: GUIDE.list }[kind])
+  const element = create('a', { first: GUIDE.openFirst, download: GUIDE.download, pdf: GUIDE.pdf, list: GUIDE.list }[kind])
   if (kind === 'download') element.href = `/odata/v4/cockpit/Invoices(ID=${ID},IsActiveEntity=true)/xmlFile`
+  else if (kind === 'pdf') element.href = `/odata/v4/cockpit/Invoices(ID=${ID},IsActiveEntity=true)/pdfFile`
   else if (kind === 'list') element.href = '#/'
   else {
     element.href = '#/'
@@ -199,7 +200,7 @@ async function refresh() {
   const newInvoices = isOverview ? await (await fetch("/odata/v4/cockpit/Invoices/$count?$filter=status_code eq 'NEW'")).json() : 0
   let invoice = null
   if (ID) {
-    const data = await read(`Invoices(ID=${ID},IsActiveEntity=true)?$select=status_code` +
+    const data = await read(`Invoices(ID=${ID},IsActiveEntity=true)?$select=status_code,pdfFileName` +
       '&$expand=messages($orderby=position),history($orderby=at desc,position;$top=1)')
     if (!data.error) invoice = data
   }

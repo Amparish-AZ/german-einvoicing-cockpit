@@ -1,4 +1,5 @@
-// Exports every Ready sample plus some special cases, and lets the official KoSIT validator judge them.
+// Exports every Ready sample plus some special cases, and lets the official KoSIT validator judge them:
+// the XRechnung file, and the data inside the ZUGFeRD PDF. The validator does not check the PDF itself.
 // Needs Java 11 or newer. Downloads the validator once into .kosit/ and checks its fingerprint.
 const fs = require('node:fs')
 const path = require('node:path')
@@ -8,6 +9,7 @@ const AdmZip = require('adm-zip')
 const { validate } = require('../srv/lib/rule-engine')
 const { calculate } = require('../srv/lib/amounts')
 const { toXRechnung } = require('../srv/lib/xrechnung')
+const { toCii } = require('../srv/lib/cii')
 const samples = require('../samples/invoices.json')
 
 const root = path.join(__dirname, '..')
@@ -76,30 +78,33 @@ async function main() {
   if (notReady.length) throw new Error(`Must be Ready in the app: ${notReady.map(i => i.sample)}`)
 
   const ready = [...samples.filter(invoice => validate(invoice).status === 'READY'), ...special]
-  const files = ready.map(invoice => {
-    const file = path.join(out, `${invoice.sample}.xml`)
-    fs.writeFileSync(file, toXRechnung(invoice))
-    return file
-  })
+  const names = []
+  for (const invoice of ready) {
+    for (const [name, xml] of [[invoice.sample, toXRechnung(invoice)], [`${invoice.sample}_zugferd`, toCii(invoice)]]) {
+      fs.writeFileSync(path.join(out, `${name}.xml`), xml)
+      names.push(name)
+    }
+  }
 
   const java = spawnSync('java', ['-jar', jar, '-s', path.join(configuration, 'scenarios.xml'),
-    '-r', configuration, '-o', path.join(out, 'reports'), ...files], { encoding: 'utf8' })
+    '-r', configuration, '-o', path.join(out, 'reports'),
+    ...names.map(name => path.join(out, `${name}.xml`))], { encoding: 'utf8' })
   if (java.error) throw new Error('Java was not found. Install Java 11 or newer.')
 
   let rejected = 0
-  for (const { sample } of ready) {
-    const file = path.join(out, 'reports', `${sample}-report.xml`)
+  for (const name of names) {
+    const file = path.join(out, 'reports', `${name}-report.xml`)
     const report = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : ''
     const accepted = /<rep:accept\b/.test(report)
     if (!accepted) rejected++
     const codes = [...new Set([...report.matchAll(/<rep:message\b[^>]*\bcode="([^"]+)"/g)].map(match => match[1]))]
-    console.log(`${accepted ? 'ACCEPTED' : 'REJECTED'}  ${sample}${codes.length ? `  (${codes.join(', ')})` : ''}`)
+    console.log(`${accepted ? 'ACCEPTED' : 'REJECTED'}  ${name}${codes.length ? `  (${codes.join(', ')})` : ''}`)
   }
   if (rejected) {
     if (!fs.readdirSync(path.join(out, 'reports')).length) console.error(java.stderr)
-    throw new Error(`${rejected} of ${ready.length} files were rejected. See out/kosit/reports/.`)
+    throw new Error(`${rejected} of ${names.length} files were rejected. See out/kosit/reports/.`)
   }
-  console.log(`\nThe official validator accepted all ${ready.length} files.`)
+  console.log(`\nThe official validator accepted all ${names.length} files.`)
 }
 
 main().catch(error => { console.error(error.message); process.exitCode = 1 })

@@ -59,7 +59,7 @@ This file connects everything. `before` handlers run ahead of CAP's own logic, a
 - `before(['CREATE', 'UPDATE'])` sets the status back to *New*, because an old check says nothing about new data.
 - `on('validate')` loads the invoice, runs the rules, and saves the messages and the status.
 - `on('UPDATE')` compares the invoice before and after saving. `srv/lib/changes.js` lists the differences for the history.
-- `on('importXRechnung')` reads a file with `srv/lib/xrechnung-reader.js`. What the app cannot store, it refuses.
+- `on('importXRechnung')` and `on('importZugferd')` read a file with `srv/lib/invoice-file.js`. What the app cannot store, it refuses.
 
 All database access is in `srv/lib/repository.js`.
 
@@ -74,6 +74,14 @@ The order of the elements is fixed by the standard, so do not sort them.
 `escape` turns `&` into `&amp;`. Without it, a buyer called "Müller & Söhne" would produce a broken file.
 
 **Question:** what is the difference between `S` and `Z` in `taxCategory`?
+
+There are two official XML formats for the same content. XRechnung uses UBL here, and a ZUGFeRD PDF contains CII (`srv/lib/cii.js`).
+`srv/lib/zugferd.js` draws the page and attaches the CII data. A test reads both formats back and compares them.
+
+An uploaded PDF can come from anyone, so `srv/lib/invoice-file.js` only looks for the attached data and never interprets the rest.
+
+**Question:** why does `invoice-file.js` limit how much data it unpacks?
+*A small compressed file can grow to gigabytes. Without the limit, one upload could stop the server.*
 
 ## 7. The screens: `app/invoices/annotations.cds`
 
