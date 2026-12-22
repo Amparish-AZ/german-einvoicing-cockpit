@@ -3,7 +3,8 @@ const { validate } = require('./lib/rule-engine')
 const { calculate } = require('./lib/amounts')
 const { listChanges } = require('./lib/changes')
 const { toXRechnung } = require('./lib/xrechnung')
-const { fromXRechnung, ImportError } = require('./lib/xrechnung-reader')
+const { toZugferd } = require('./lib/zugferd')
+const { readXml, readPdf, ImportError } = require('./lib/invoice-file')
 const invoices = require('./lib/repository')
 const samples = require('../samples/invoices.json')
 
@@ -138,14 +139,17 @@ module.exports = class CockpitService extends cds.ApplicationService {
       if (invoice.status !== 'READY') return req.reject(409, 'NOT_READY')
       // Another invoice may have taken the number since the last check.
       if (await invoices.isInvoiceNoTaken(invoice)) return req.reject(409, 'CHECK_AGAIN')
-      const xmlFileName = `${invoice.invoiceNo.replace(/[^\w-]+/g, '_')}.xml`
+      const fileName = invoice.invoiceNo.replace(/[^\w-]+/g, '_')
+      const [xmlFileName, pdfFileName] = [`${fileName}.xml`, `${fileName}.pdf`]
       await invoices.updateHeader(invoice.ID, {
         xmlFile: Buffer.from(toXRechnung(invoice), 'utf8'),
         xmlFileName,
+        pdfFile: await toZugferd(invoice),
+        pdfFileName,
         exportedAt: new Date().toISOString(),
         status_code: 'EXPORTED'
       })
-      await remember(req, invoice, 'EXPORTED', [{ field: 'xmlFile', newValue: xmlFileName }])
+      await remember(req, invoice, 'EXPORTED', [{ field: 'xmlFile', newValue: xmlFileName }, { field: 'pdfFile', newValue: pdfFileName }])
       return result(invoice.ID)
     })
 
@@ -165,11 +169,12 @@ module.exports = class CockpitService extends cds.ApplicationService {
       return result(ID)
     })
 
-    this.on('importXRechnung', async req => {
+    /** Saves and checks the invoice that "read" finds in the uploaded file. */
+    const importFile = async (req, read) => {
       await refuseWhenFull(req)
       let imported
       try {
-        imported = fromXRechnung(req.data.xml)
+        imported = read()
       } catch (error) {
         if (error instanceof ImportError) return req.reject(400, error.code, error.args)
         throw error
@@ -185,10 +190,22 @@ module.exports = class CockpitService extends cds.ApplicationService {
       await remember(req, invoice, 'IMPORTED')
       await check(req, invoice)
       return result(ID)
+    }
+    this.on('importXRechnung', req => importFile(req, () => readXml(req.data.xml)))
+    this.on('importZugferd', async req => {
+      const pdf = await toBuffer(req.data.pdf)
+      return importFile(req, () => readPdf(pdf))
     })
 
     return super.init()
   }
+}
+
+/** CAP passes binary data as a buffer, as base64 text or as a stream. */
+async function toBuffer(data) {
+  if (Buffer.isBuffer(data) || !data) return data
+  if (typeof data === 'string') return Buffer.from(data, 'base64')
+  return Buffer.concat(await Array.fromAsync(data))
 }
 
 /** Returns the name of the first text that does not fit into its database column. */

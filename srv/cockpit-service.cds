@@ -26,15 +26,19 @@ service CockpitService @(path: '/odata/v4/cockpit') {
     action validate()         returns Invoices;
     /** Rebuilds line amounts, VAT groups and totals from quantity x price. */
     action recalculate()      returns Invoices;
-    /** Creates the XRechnung file and locks the invoice. */
+    /** Creates the XRechnung file and the ZUGFeRD PDF, and locks the invoice. */
     action exportXml()        returns Invoices;
     /** Copies an exported invoice into a new one of type 384. */
     action createCorrection() returns Invoices;
   };
 
-  /** Creates an invoice from an XRechnung file (UBL) and checks it. */
+  /** Creates an invoice from an XRechnung file (UBL or CII) and checks it. */
   @requires: 'clerk'
   action importXRechnung(xml : LargeString) returns Invoices;
+
+  /** Creates an invoice from the data inside a ZUGFeRD PDF and checks it. */
+  @requires: 'clerk'
+  action importZugferd(pdf : LargeBinary) returns Invoices;
 
   /** Checks every invoice with the status New. Returns how many. */
   @requires: 'clerk'
@@ -85,7 +89,7 @@ service CockpitService @(path: '/odata/v4/cockpit') {
 // Only the service may set these fields, never a client.
 annotate CockpitService.Invoices with {
   workspace @readonly; status @readonly; netTotal @readonly; vatTotal @readonly; grossTotal @readonly;
-  exportedAt @readonly; xmlFile @readonly; xmlFileName @readonly; currency @readonly;
+  exportedAt @readonly; xmlFile @readonly; xmlFileName @readonly; pdfFile @readonly; pdfFileName @readonly; currency @readonly;
   vatTotals @readonly; messages @readonly;
 };
 annotate CockpitService.InvoiceLines with { lineNo @readonly; netAmount @readonly; };

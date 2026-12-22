@@ -1,23 +1,11 @@
 // Writes an invoice as XRechnung 3.0 in UBL 2.1. The schema fixes the order of the elements.
 const { Decimal } = require('./amounts')
 const { isEmpty } = require('./rules/required-fields')
+const { escape, el, group } = require('./xml')
 
 const XRECHNUNG = 'urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0'
 const PROFILE = 'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0'
 const SEPA_TRANSFER = '58'
-
-const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
-const escape = value => String(value).trim()
-  .replace(/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '') // not allowed in XML
-  .replace(/[&<>"]/g, character => ESCAPES[character])
-
-/** One element with text. Returns nothing if the value is empty. */
-const el = (name, value, attributes = '') => (isEmpty(value) ? '' : `<${name}${attributes}>${escape(value)}</${name}>`)
-/** One element with children. Returns nothing if all children are empty. */
-const group = (name, ...children) => {
-  const content = children.flat().join('')
-  return content ? `<${name}>${content}</${name}>` : ''
-}
 
 const money = (name, value, currency) => el(name, new Decimal(value).toFixed(2), ` currencyID="${currency}"`)
 const taxScheme = id => group('cac:TaxScheme', el('cbc:ID', id))

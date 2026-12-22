@@ -1,7 +1,7 @@
 # German E-Invoicing Cockpit
 
 Checks German B2B invoices, explains every problem in German and English, and exports valid invoices as
-XRechnung 3.0. Built with SAP CAP, OData V4 and Fiori elements. The invoice rules also exist as ABAP classes with
+XRechnung 3.0 and as ZUGFeRD PDF. Built with SAP CAP, OData V4 and Fiori elements. The invoice rules also exist as ABAP classes with
 ABAP Unit tests. Everything runs on a laptop without an SAP system.
 
 > Learning demo with invented data. Not for productive use, and not tax advice.
@@ -27,10 +27,11 @@ and the field to correct. **Hide guide** turns it off. These are the steps:
 
 1. In invoice `RE-2027-0013`, choose **Check**. The message says the phone number is missing.
 2. Choose **Edit**, enter a phone number under *Contact and Payment*, and **Save**. The status is *New* again.
-3. Choose **Check**, then **Export XRechnung**. Choose **Download the e-invoice** in the guide.
+3. Choose **Check**, then **Export**. Download the invoice in the guide, as XRechnung or as PDF (ZUGFeRD).
 4. The invoice is now locked. **Create Correction** makes a new invoice that refers to the original.
 5. *History* shows who did what and when, with the old and the new value of every changed field.
-6. Choose **Import XRechnung** and pick a file from `samples/xml`. The app reads it and checks it at once.
+6. Choose **Import invoice** in the list and pick a file from `samples/xml`, or a ZUGFeRD PDF. The app reads it and checks it at
+   once.
 7. Choose **Overview** at the top, then **Check all new invoices**. The charts show where the mistakes are. Click a number or a
    bar to see the invoices behind it.
 8. Choose **View as Auditor** at the top. An auditor can read everything and change nothing.
@@ -40,7 +41,7 @@ and the field to correct. **Hide guide** turns it off. These are the steps:
 | Command | What it does |
 | --- | --- |
 | `npm test` | Tests every rule, the amounts, the running service and the access rights |
-| `npm run kosit` | Exports 12 invoices and has the official KoSIT validator check them (needs Java 11 or newer) |
+| `npm run kosit` | Exports 12 invoices in both XML formats and has the official KoSIT validator check them (needs Java 11 or newer) |
 | `npm run abap` | Checks the ABAP syntax, runs the 24 ABAP Unit tests, and compares ABAP with JavaScript (needs git) |
 | `npm run samples` | Rebuilds `samples/invoices.json` from the XML files |
 
@@ -86,17 +87,19 @@ To run the service tests on PostgreSQL, set `DATABASE_URL` to an **empty test da
 ## How it is built
 
 ```
-site                The text of the website, in English and German. srv/web/pages.js builds the pages
-app/site            Styles, script, fonts and pictures of the website
-app/guide           The bar and the guide above the screens
-app/invoices        Screens. annotations.cds describes them; Fiori elements builds the pages. The overview is a custom page
-srv/cockpit-service The OData service: status logic and actions
-srv/web             Sign-in, sessions, workspaces and the database connection
-srv/lib/rules       The rules. They know nothing about the database or the screens
-srv/lib/xrechnung   Writes the XML. xrechnung-reader reads it
-db/schema.cds       The data model
-abap/src            The same rules as ABAP classes, with ABAP Unit tests
-samples             17 invoices: one correct, 16 with one deliberate mistake each
+site                  The text of the website, in English and German. srv/web/pages.js builds the pages
+app/site              Styles, script, fonts and pictures of the website
+app/guide             The bar and the guide above the screens
+app/invoices          Screens. annotations.cds describes them; Fiori elements builds the pages. The overview is a custom page
+srv/cockpit-service   The OData service: status logic and actions
+srv/web               Sign-in, sessions, workspaces and the database connection
+srv/lib/rules         The rules. They know nothing about the database or the screens
+srv/lib/xrechnung     Writes the XRechnung (UBL format). ubl-reader reads it
+srv/lib/zugferd       Writes the PDF. cii.js writes the data inside it (CII format), and cii-reader reads it
+srv/lib/invoice-file  Opens an imported file and chooses the right reader
+db/schema.cds         The data model
+abap/src              The same rules as ABAP classes, with ABAP Unit tests
+samples               17 invoices: one correct, 16 with one deliberate mistake each
 ```
 
 New here? Read the [code walkthrough](docs/WALKTHROUGH.md).
@@ -129,6 +132,9 @@ This is a portfolio project built to production standards, not a product. A comp
 
 **Limits of the app itself**
 
+- The KoSIT validator checks the data inside the ZUGFeRD PDF, but not the PDF itself. For that, two sample PDFs were checked by
+  hand with [Mustang](https://github.com/ZUGFeRD/mustangproject) 2.27.0, which found them valid (PDF/A-3b, EN 16931 profile).
+- The PDF is always in German. Characters outside its font, such as Chinese, appear as `?` on the page. The data keeps them.
 - Domestic invoices in euros only, with 19%, 7% or 0% VAT. 0% is exported as "zero rated" (for example solar modules).
   Tax-exempt supplies, reverse charge, discounts and prepayments are not covered. The import refuses such files.
 - The app does not send invoices or post them to accounting.

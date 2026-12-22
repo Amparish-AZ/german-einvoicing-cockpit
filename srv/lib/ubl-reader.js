@@ -1,46 +1,14 @@
-// Reads an XRechnung file in UBL format. The opposite of xrechnung.js.
+// Reads invoice data in UBL format. The opposite of xrechnung.js.
 // It refuses files with content this app cannot store, because dropping it silently would change the invoice.
-const { XMLParser, XMLValidator } = require('fast-xml-parser')
+const { XMLParser } = require('fast-xml-parser')
+const { ImportError, text, number, date } = require('./xml-values')
 
 const MAX_LINES = 200
-
-/** An error the user can fix. "code" is a text key in _i18n/messages.properties. */
-class ImportError extends Error {
-  constructor(code, ...args) {
-    super(code)
-    this.code = code
-    this.args = args
-  }
-}
 
 const parser = new XMLParser({
   removeNSPrefix: true, ignoreAttributes: false, attributeNamePrefix: '@', parseTagValue: false,
   isArray: name => ['InvoiceLine', 'TaxTotal', 'TaxSubtotal', 'PartyTaxScheme', 'PaymentMeans', 'BillingReference'].includes(name)
 })
-
-const text = node => {
-  const value = typeof node === 'object' && node !== null ? node['#text'] : node
-  return value === undefined || value === '' ? null : String(value)
-}
-
-/** A number in the format of the standard, for example -12.50. */
-function number(node, field, decimals) {
-  const value = text(node)
-  if (value === null) return null
-  if (!/^[+-]?\d{1,11}(\.\d+)?$/.test(value)) throw new ImportError('IMPORT_BAD_VALUE', field, value.slice(0, 40))
-  if ((value.split('.')[1] ?? '').replace(/0+$/, '').length > decimals) throw new ImportError('IMPORT_BAD_VALUE', field, value.slice(0, 40))
-  return value
-}
-
-function date(node, field) {
-  const value = text(node)
-  if (value === null) return null
-  const parsed = new Date(`${value}T00:00:00Z`)
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
-    throw new ImportError('IMPORT_BAD_VALUE', field, value.slice(0, 40))
-  }
-  return value
-}
 
 function party(node) {
   const Party = node?.Party ?? {}
@@ -78,12 +46,8 @@ function refuseUnsupported(Invoice, lines) {
 }
 
 /** Returns the invoice as nested data. Missing fields are null, so that the rules can report them. */
-function fromXRechnung(xml) {
-  // A DOCTYPE can define entities that grow to gigabytes. No e-invoice needs one.
-  if (typeof xml !== 'string' || /<!DOCTYPE/i.test(xml) || XMLValidator.validate(xml) !== true) throw new ImportError('IMPORT_NOT_XML')
+function fromUbl(xml) {
   const { Invoice } = parser.parse(xml)
-  if (typeof Invoice !== 'object') throw new ImportError('IMPORT_NOT_UBL')
-
   const lines = Invoice.InvoiceLine ?? []
   refuseUnsupported(Invoice, lines)
   const { taxNumber, contactName, contactPhone, contactEmail, ...buyer } = party(Invoice.AccountingCustomerParty)
@@ -123,4 +87,4 @@ function fromXRechnung(xml) {
   }
 }
 
-module.exports = { fromXRechnung, ImportError }
+module.exports = { fromUbl }
