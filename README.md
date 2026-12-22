@@ -19,7 +19,8 @@ npm start
 
 Then open <http://localhost:4004> and choose English or German.
 
-The data lives in memory, so every start begins with the same 17 sample invoices.
+Choose the demo, and you get your own copy of 17 sample invoices. The data lives in memory, so it is gone when you stop
+the app. See *Permanent database* to keep it.
 
 ## Try it: fix a broken invoice
 
@@ -27,12 +28,15 @@ The data lives in memory, so every start begins with the same 17 sample invoices
 2. Choose **Edit**, enter a phone number under *Contact and Payment*, and **Save**. The status is *New* again.
 3. Choose **Check**, then **Export XRechnung**. Download the file under *XRechnung File*.
 4. The invoice is now locked. **Create Correction** makes a new invoice that refers to the original.
+5. *History* shows who did what and when, with the old and the new value of every changed field.
+6. Choose **Import XRechnung** and pick a file from `samples/xml`. The app reads it and checks it at once.
+7. Switch to **Auditor** at the top. An auditor can read everything and change nothing.
 
 ## Tests
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Tests every rule, the amounts and the running service |
+| `npm test` | Tests every rule, the amounts, the running service and the access rights |
 | `npm run kosit` | Exports 12 invoices and has the official KoSIT validator check them (needs Java 11 or newer) |
 | `npm run abap` | Checks the ABAP syntax, runs the 24 ABAP Unit tests, and compares ABAP with JavaScript (needs git) |
 | `npm run samples` | Rebuilds `samples/invoices.json` from the XML files |
@@ -46,17 +50,45 @@ GitHub runs the first three on every push.
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Amparish-AZ/german-einvoicing-cockpit)
 
 - The free server sleeps after 15 quiet minutes. The next visitor then waits about a minute.
-- All visitors share the same sample invoices. They are reset after 15 quiet minutes, or with the button on the start page.
-- The demo is only for trying the app. SAP's developer licence for CAP does not allow productive use on such a server.
+- Every visitor works in a private workspace. It is deleted after about seven days.
+
+## Settings
+
+All settings are environment variables. None is needed on your own computer.
+
+| Name | What it does |
+| --- | --- |
+| `DATABASE_URL` | Address of a PostgreSQL database, for example from [Neon](https://neon.com). Without it, the data lives in memory |
+| `PUBLIC_DEMO` | `true` allows visitors to try the demo without an account |
+| `SESSION_SECRET` | Signs the session cookie. Without it, the app derives a secret from `DATABASE_URL` |
+
+**Permanent database:** set `DATABASE_URL` and start the app. It creates the tables, and adds new fields after an update.
+Then you can create accounts:
+
+```
+npm run add-user -- anna clerk
+npm run add-user -- ben auditor anna      (ben shares the workspace of anna)
+```
+
+To run the service tests on PostgreSQL, set `DATABASE_URL` to an **empty test database** and run
+`node --test test/service.test.js`.
+
+## Security
+
+- Two roles, and every query is limited to the workspace of the user. `test/access.test.js` plays an attacker who tries to get at the data of others.
+- Passwords are stored as scrypt hashes. The session cookie is signed, and scripts and other websites cannot use it.
+- Repeated sign-in attempts are slowed down. Security headers limit which scripts a page may load.
+- Imported files are refused if they contain a DOCTYPE, unknown content or values that do not fit.
 
 ## How it is built
 
 ```
-app/index.html      The start page
+app/index.html      The start page. app/start holds its script and the bar above the screens
 app/invoices        Screens. annotations.cds describes them; Fiori elements builds the pages
 srv/cockpit-service The OData service: status logic and actions
+srv/web             Sign-in, sessions, workspaces and the database connection
 srv/lib/rules       The rules. They know nothing about the database or the screens
-srv/lib/xrechnung   Writes the XML
+srv/lib/xrechnung   Writes the XML. xrechnung-reader reads it
 db/schema.cds       The data model
 abap/src            The same rules as ABAP classes, with ABAP Unit tests
 samples             17 invoices: one correct, 16 with one deliberate mistake each
@@ -80,12 +112,21 @@ This is a good check, but not the same as a real SAP system. The classes have **
 - The official validator accepts a correctly calculated invoice at 16% VAT, or one without a delivery date.
   German VAT law does not, so the app adds its own rules for this. Their IDs start with `ZDE`.
 
-## Limits
+## What is missing for real company use
+
+This is a portfolio project built to production standards, not a product. A company would still need:
+
+- **A licence.** SAP's developer licence for CAP allows productive use only on SAP BTP or another platform licensed from SAP.
+- **Company sign-in.** Single sign-on (for example SAP Cloud Identity Services) with a second factor, instead of local passwords.
+- **An archive.** German tax law (GoBD) asks for unchangeable storage of invoices for years, and written procedures.
+- **Data protection.** Contracts with the hosting services, deletion rules and a privacy notice (GDPR).
+- **Operations.** Paid servers that do not sleep, tested backups, monitoring, and an independent security test.
+
+**Limits of the app itself**
 
 - Domestic invoices in euros only, with 19%, 7% or 0% VAT. 0% is exported as "zero rated" (for example solar modules).
-  Tax-exempt supplies and reverse charge are not covered.
-- The app does not send invoices, receive them or post them to accounting.
-- No login and no permanent database. Both would be needed for real use.
+  Tax-exempt supplies, reverse charge, discounts and prepayments are not covered. The import refuses such files.
+- The app does not send invoices or post them to accounting.
 - Some checks are stricter than the official ones: VAT must match to the cent, and German VAT IDs need nine digits.
 
 ## Next

@@ -1,7 +1,7 @@
 # Code walkthrough
 
 Read the files in this order. Each step names one idea to learn and one question to answer aloud.
-If you can answer all eight, you can explain this project in an interview.
+If you can answer all nine, you can explain this project in an interview.
 
 ## 1. The data model: `db/schema.cds`
 
@@ -23,6 +23,7 @@ The database is private. This file decides what the outside world may see and do
 - `@odata.draft.enabled` lets a user edit without saving half-finished data.
 - `actions` are the buttons: `validate`, `recalculate`, `exportXml`, `createCorrection`.
 - `@readonly` stops a client from setting the status or the totals itself.
+- `@restrict` says which role may do what. `where: (workspace = $user.workspace)` hides the data of everybody else.
 
 **Question:** what could go wrong if `status` were not read-only?
 
@@ -57,6 +58,8 @@ This file connects everything. `before` handlers run ahead of CAP's own logic, a
 - `before(['EDIT', 'UPDATE', 'DELETE'])` refuses changes to an exported invoice.
 - `before(['CREATE', 'UPDATE'])` sets the status back to *New*, because an old check says nothing about new data.
 - `on('validate')` loads the invoice, runs the rules, and saves the messages and the status.
+- `on('UPDATE')` compares the invoice before and after saving. `srv/lib/changes.js` lists the differences for the history.
+- `on('importXRechnung')` reads a file with `srv/lib/xrechnung-reader.js`. What the app cannot store, it refuses.
 
 All database access is in `srv/lib/repository.js`.
 
@@ -106,6 +109,23 @@ Run `npm run abap`. It translates the ABAP code to JavaScript, because this proj
 **Learn:** the validator only knows the interface, not the rule classes behind it. This is called polymorphism.
 **Question:** what must change if you add a fourth rule class?
 *Only one line in the constructor of `zcl_einv_validator`.*
+
+## 9. Who are you, and what may you do: `srv/web/`
+
+These are two different questions. *Authentication* asks who you are. *Authorization* asks what you may do.
+
+- `routes.js` handles the sign-in. For the demo, it creates a private workspace with the sample invoices.
+- `session.js` puts your name, role and workspace into a cookie and signs it. You can read the cookie, but if you change
+  one letter, the signature no longer fits.
+- `auth.js` runs before every request. It checks the cookie and tells CAP who you are.
+- `@restrict` in `srv/cockpit-service.cds` then decides what you may see and do.
+- `database.js` connects to PostgreSQL if `DATABASE_URL` is set. The rest of the code does not notice the difference.
+
+Now read `test/access.test.js`. Ben tries to read, change and delete an invoice of Anna, and must always fail.
+
+**Question:** the auditor sees no Edit button. Why does the test still send an edit request as auditor?
+**Question:** why does the app store a hash of the password, and not the password?
+*If somebody steals the database, they still do not know the passwords.*
 
 ## Your turn
 

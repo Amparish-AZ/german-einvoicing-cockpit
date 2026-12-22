@@ -40,7 +40,17 @@
             "initialLoad": "Enabled",
             "navigation": { "Invoices": { "detail": { "route": "InvoicesDetails" } } },
             "controlConfiguration": {
-              "@com.sap.vocabularies.UI.v1.LineItem": { "tableSettings": { "type": "ResponsiveTable", "selectionMode": "Multi" } }
+              "@com.sap.vocabularies.UI.v1.LineItem": { 
+                "tableSettings": { "type": "ResponsiveTable", "selectionMode": "Multi" },
+                "actions": {
+                  "importXRechnung": {
+                    "text": "{i18n>importButton}",
+                    "press": "erechnung.cockpit.ext.Import.chooseFile",
+                    "visible": "{= !${/Me/readOnly} }",
+                    "enabled": true
+                  }
+                }
+              }
             }
           } }
         },
@@ -55,7 +65,8 @@
                 "tableSettings": { "type": "ResponsiveTable", "creationMode": { "name": "Inline" } }
               },
               "messages/@com.sap.vocabularies.UI.v1.LineItem": { "tableSettings": { "type": "ResponsiveTable", "selectionMode": "None" } },
-              "vatTotals/@com.sap.vocabularies.UI.v1.LineItem": { "tableSettings": { "type": "ResponsiveTable", "selectionMode": "None" } }
+              "vatTotals/@com.sap.vocabularies.UI.v1.LineItem": { "tableSettings": { "type": "ResponsiveTable", "selectionMode": "None" } },
+              "history/@com.sap.vocabularies.UI.v1.LineItem": { "tableSettings": { "type": "ResponsiveTable", "selectionMode": "None" } }
             }
           } }
         }

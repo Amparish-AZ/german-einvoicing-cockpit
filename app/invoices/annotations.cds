@@ -33,6 +33,9 @@ annotate CockpitService.Invoices with @title: '{i18n>Invoice}' {
   canCheck            @UI.Hidden;
   canExport           @UI.Hidden;
   canCorrect          @UI.Hidden;
+  isExported          @UI.Hidden;
+  isLocked            @UI.Hidden;
+  workspace           @UI.Hidden;
   seller {
     name         @title: '{i18n>Name}';
     street       @title: '{i18n>Street}';
@@ -100,6 +103,18 @@ annotate CockpitService.Messages with {
   ruleId @title: '{i18n>Rule}'; field @title: '{i18n>Field}'; text @title: '{i18n>Message}' @UI.MultiLineText;
 };
 
+annotate CockpitService.History with {
+  ID        @UI.Hidden;
+  workspace @UI.Hidden;
+  position  @UI.Hidden;
+  at        @title: '{i18n>HistoryAt}';
+  user      @title: '{i18n>HistoryUser}';
+  event     @title: '{i18n>HistoryEvent}' @Common: { Text: event.name, TextArrangement: #TextOnly };
+  field     @title: '{i18n>Field}';
+  oldValue  @title: '{i18n>OldValue}';
+  newValue  @title: '{i18n>NewValue}';
+};
+
 // ---- Invoice list ----------------------------------------------------------------------------
 
 annotate CockpitService.Invoices with @(
@@ -118,8 +133,7 @@ annotate CockpitService.Invoices with @(
     { Value: status_code, Criticality: statusCriticality, ![@UI.Importance]: #High },
     { $Type: 'UI.DataFieldForAction', Action: 'CockpitService.validate',    Label: '{i18n>Check}' },
     { $Type: 'UI.DataFieldForAction', Action: 'CockpitService.recalculate', Label: '{i18n>Recalculate}' },
-    { $Type: 'UI.DataFieldForAction', Action: 'CockpitService.exportXml',   Label: '{i18n>Export}' },
-    { $Type: 'UI.DataFieldForAction', Action: 'CockpitService.EntityContainer/resetDemoData', Label: '{i18n>ResetDemoData}' }
+    { $Type: 'UI.DataFieldForAction', Action: 'CockpitService.exportXml',   Label: '{i18n>Export}' }
   ]
 );
 
@@ -143,7 +157,7 @@ annotate CockpitService.Invoices with @(
     { $Type: 'UI.CollectionFacet', ID: 'General', Label: '{i18n>General}', Facets: [
       { $Type: 'UI.ReferenceFacet', Label: '{i18n>Invoice}', Target: '@UI.FieldGroup#Invoice' },
       { $Type: 'UI.ReferenceFacet', Label: '{i18n>Totals}',  Target: '@UI.FieldGroup#Totals' },
-      { $Type: 'UI.ReferenceFacet', Label: '{i18n>XmlFile}', Target: '@UI.FieldGroup#Export', ![@UI.Hidden]: {$edmJson: {$Not: {$Path: 'canCorrect'}}} }
+      { $Type: 'UI.ReferenceFacet', Label: '{i18n>XmlFile}', Target: '@UI.FieldGroup#Export', ![@UI.Hidden]: {$edmJson: {$Not: {$Path: 'isExported'}}} }
     ] },
     { $Type: 'UI.ReferenceFacet', ID: 'Lines', Label: '{i18n>Lines}', Target: 'lines/@UI.LineItem' },
     { $Type: 'UI.ReferenceFacet', ID: 'VatTotals', Label: '{i18n>VatTotals}', Target: 'vatTotals/@UI.LineItem' },
@@ -151,7 +165,8 @@ annotate CockpitService.Invoices with @(
       { $Type: 'UI.ReferenceFacet', Label: '{i18n>Buyer}',         Target: '@UI.FieldGroup#Buyer' },
       { $Type: 'UI.ReferenceFacet', Label: '{i18n>Seller}',        Target: '@UI.FieldGroup#Seller' },
       { $Type: 'UI.ReferenceFacet', Label: '{i18n>SellerContact}', Target: '@UI.FieldGroup#SellerContact' }
-    ] }
+    ] },
+    { $Type: 'UI.ReferenceFacet', ID: 'History', Label: '{i18n>History}', Target: 'history/@UI.PresentationVariant' }
   ],
   UI.FieldGroup #Invoice: { Data: [
     { Value: invoiceNo }, { Value: typeCode }, { Value: precedingInvoiceNo }, { Value: buyerReference },
@@ -172,10 +187,11 @@ annotate CockpitService.Invoices with @(
   ] }
 );
 
-// Exported invoices are locked, so hide Edit and Delete for them.
+// Exported invoices are locked, and an auditor may not change anything. So hide the buttons.
 annotate CockpitService.Invoices with @(
-  UI.UpdateHidden: canCorrect,
-  UI.DeleteHidden: canCorrect
+  UI.UpdateHidden: isLocked,
+  UI.DeleteHidden: isLocked,
+  UI.CreateHidden: { $edmJson: { $Path: '/CockpitService.EntityContainer/Me/readOnly' } }
 );
 
 annotate CockpitService.InvoiceLines with @(
@@ -200,13 +216,26 @@ annotate CockpitService.Messages with @(
   ]
 );
 
+annotate CockpitService.History with @(
+  UI.HeaderInfo: { TypeName: '{i18n>HistoryEntry}', TypeNamePlural: '{i18n>History}' },
+  UI.PresentationVariant: {
+    SortOrder: [{ Property: at, Descending: true }, { Property: position }], Visualizations: ['@UI.LineItem']
+  },
+  UI.LineItem: [
+    { Value: at, ![@UI.Importance]: #High, ![@HTML5.CssDefaults]: { width: '12rem' } },
+    { Value: user, ![@UI.Importance]: #Medium, ![@HTML5.CssDefaults]: { width: '13rem' } },
+    { Value: event_code, ![@UI.Importance]: #High, ![@HTML5.CssDefaults]: { width: '8rem' } },
+    { Value: field, ![@UI.Importance]: #High, ![@HTML5.CssDefaults]: { width: '12rem' } },
+    { Value: oldValue, ![@UI.Importance]: #High, ![@HTML5.CssDefaults]: { width: '12rem' } },
+    { Value: newValue, ![@UI.Importance]: #High, ![@HTML5.CssDefaults]: { width: '12rem' } }
+  ]
+);
+
 // ---- Refresh after an action -------------------------------------------------------------------
 // Tells the screens which data an action changes, so they reload it.
 
 annotate CockpitService.Invoices with actions {
-  validate    @Common.SideEffects: { TargetEntities: [ in, in.messages, in.status ] };
-  recalculate @Common.SideEffects: { TargetEntities: [ in, in.messages, in.status, in.lines, in.vatTotals ] };
-  exportXml   @Common.SideEffects: { TargetEntities: [ in, in.status ] };
+  validate    @Core.OperationAvailable: in.canCheck  @Common.SideEffects: { TargetEntities: [ in, in.messages, in.status, in.history ] };
+  recalculate @Core.OperationAvailable: in.canCheck  @Common.SideEffects: { TargetEntities: [ in, in.messages, in.status, in.lines, in.vatTotals, in.history ] };
+  exportXml   @Core.OperationAvailable: in.canExport @Common.SideEffects: { TargetEntities: [ in, in.status, in.history ] };
 };
-
-annotate CockpitService.resetDemoData with @Common.SideEffects: { TargetEntities: [ '/CockpitService.EntityContainer/Invoices' ] };

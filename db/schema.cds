@@ -4,7 +4,8 @@ using { cuid, managed, sap.common.CodeList } from '@sap/cds/common';
 
 type Amount   : Decimal(15, 2);
 type TypeCode : String(3) enum { invoice = '380'; correction = '384'; };
-type UnitCode : String(3) enum { piece = 'C62'; hour = 'HUR'; day = 'DAY'; kilogram = 'KGM'; metre = 'MTR'; litre = 'LTR'; };
+type UnitCode : String(3) enum { piece = 'C62'; hour = 'HUR'; day = 'DAY'; kilogram = 'KGM'; metre = 'MTR'; litre = 'LTR';
+  item = 'H87'; flatRate = 'LS'; month = 'MON'; minute = 'MIN'; kilometre = 'KTM'; squareMetre = 'MTK'; tonne = 'TNE'; };
 
 /** Address data that seller and buyer have in common. */
 type Address {
@@ -30,6 +31,7 @@ type Seller : Address {
  * An exported invoice must never change because somebody edits an address later.
  */
 entity Invoices : cuid, managed {
+  workspace          : UUID;
   invoiceNo          : String(30);
   typeCode           : TypeCode default '380' @assert.range;
   type               : Association to TypeCodes on type.code = typeCode;
@@ -51,6 +53,8 @@ entity Invoices : cuid, managed {
   lines              : Composition of many InvoiceLines on lines.invoice = $self;
   vatTotals          : Composition of many VatTotals on vatTotals.invoice = $self;
   messages           : Composition of many Messages on messages.invoice = $self;
+  // Not a composition: the history must survive when the invoice is deleted.
+  history            : Association to many History on history.invoice = $self;
 }
 
 entity InvoiceLines : cuid {
@@ -80,6 +84,42 @@ entity Messages : cuid {
   field    : String(20);
   textEn   : String(400);
   textDe   : String(400);
+}
+
+/** One row per event, or per changed field. Rows are only added, never changed. */
+entity History : cuid {
+  workspace : UUID;
+  invoice   : Association to Invoices;
+  invoiceNo : String(30);
+  at        : Timestamp;
+  position  : Integer;
+  user      : String(80);
+  event     : Association to Events;
+  field     : String(60);
+  oldValue  : String(200);
+  newValue  : String(200);
+}
+
+entity Events : CodeList {
+  key code : String(10) enum {
+    created = 'CREATED'; imported = 'IMPORTED'; changed = 'CHANGED'; checked = 'CHECKED';
+    calculated = 'CALCULATED'; exported = 'EXPORTED'; deleted = 'DELETED';
+  };
+}
+
+/** Invoices belong to a workspace. Users only ever see their own workspace. */
+entity Workspaces {
+  key ID        : UUID;
+      demo      : Boolean default false;
+      createdAt : Timestamp;
+}
+
+/** Accounts for people who are not just trying the demo. Never published by a service. */
+entity Users {
+  key name         : String(60);
+      passwordHash : String(200);
+      role         : String(10) enum { clerk; auditor; };
+      workspace    : Association to Workspaces;
 }
 
 entity Statuses : CodeList {

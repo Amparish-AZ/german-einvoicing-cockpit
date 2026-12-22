@@ -1,12 +1,21 @@
 // Tests the running service through OData, the way the Fiori screens use it.
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
 const cds = require('@sap/cds')
 
 const { GET, POST, PATCH, DELETE, axios } = cds.test(__dirname + '/..')
 axios.defaults.validateStatus = () => true
 
 const API = '/odata/v4/cockpit'
+
+test('a demo visitor signs in as clerk', async () => {
+  const response = await POST('/auth/demo', { role: 'clerk' })
+  assert.equal(response.status, 200)
+  axios.defaults.headers.cookie = response.headers.getSetCookie()[0].split(';')[0]
+})
+
 const one = (ID, active = true) => `${API}/Invoices(ID=${ID},IsActiveEntity=${active})`
 const run = (ID, action, options) => POST(`${one(ID)}/CockpitService.${action}`, {}, options)
 const byNumber = async no => (await GET(`${API}/Invoices?$filter=invoiceNo eq '${no}'`)).data.value[0]
@@ -152,14 +161,78 @@ test('a new invoice starts with the demo seller and can be completed', async () 
   assert.equal((await run(draft.ID, 'exportXml')).data.status_code, 'EXPORTED')
 })
 
+const historyOf = async ID => (await GET(`${API}/History?$filter=invoice_ID eq ${ID}&$orderby=at,position`)).data.value
+
+test('the history shows who did what, and every changed field', async () => {
+  const { ID, invoiceNo } = await byNumber('RE-2027-0006')
+  await edit(ID, async draft => {
+    await PATCH(draft, { buyer_city: 'Bremen', buyerReference: 'PO-99' })
+    const [line] = (await GET(`${draft}/lines?$orderby=lineNo`)).data.value
+    await PATCH(`${API}/InvoiceLines(ID=${line.ID},IsActiveEntity=false)`, { quantity: 11 })
+  })
+  await run(ID, 'validate')
+  const rows = await historyOf(ID)
+  assert.deepEqual(rows.map(row => [row.event_code, row.field, row.oldValue, row.newValue]), [
+    ['CREATED', null, null, null],
+    ['CHANGED', 'buyerReference', 'PO-4711', 'PO-99'],
+    ['CHANGED', 'buyer.city', 'Hamburg', 'Bremen'],
+    ['CHANGED', 'line 1: quantity', '10', '11'],
+    ['CHECKED', 'status', 'NEW', 'ERROR']
+  ])
+  assert.match(rows[1].user, /^demo-clerk-/)
+
+  await DELETE(one(ID))
+  assert.equal((await historyOf(ID)).at(-1).event_code, 'DELETED', 'the history stays')
+  assert.equal(rows[0].invoiceNo, invoiceNo)
+})
+
+test('nobody can change the history', async () => {
+  const { data } = await GET(`${API}/History?$top=1`)
+  const url = `${API}/History(${data.value[0].ID})`
+  assert.ok((await PATCH(url, { user: 'somebody else' })).status >= 400)
+  assert.ok((await DELETE(url)).status >= 400)
+  assert.ok((await POST(`${API}/History`, { event_code: 'DELETED' })).status >= 400)
+})
+
+const importFile = xml => POST(`${API}/importXRechnung`, { xml })
+const sampleFile = name => fs.readFileSync(path.join(__dirname, '../samples/xml', `${name}.xml`), 'utf8')
+
+test('an XRechnung file can be imported and is checked at once', async () => {
+  const xml = sampleFile('no_phone').replace('<cbc:ID>RE-2027-0001<', '<cbc:ID>IMPORT-1<')
+  const { status, data } = await importFile(xml)
+  assert.equal(status, 200, JSON.stringify(data))
+  assert.deepEqual([data.invoiceNo, data.status_code, Number(data.grossTotal)], ['IMPORT-1', 'ERROR', 1404])
+  assert.deepEqual((await messagesOf(data.ID)).map(message => message.ruleId), ['BR-DE-6'])
+  assert.deepEqual((await historyOf(data.ID)).map(row => row.event_code), ['IMPORTED', 'CHECKED'])
+})
+
+test('a file the app cannot store completely is refused', async () => {
+  const xml = sampleFile('00_valid')
+  const { value } = (await GET(`${API}/Invoices?$count=true`)).data
+  const cases = {
+    'not valid XML': 'hello',
+    'not an XRechnung': '<a/>',
+    'cannot store: currency': xml.replaceAll('EUR', 'USD'),
+    'cannot store: unit': xml.replaceAll('C62', 'XYZ'),
+    'is not valid': xml.replace('2027-01-15', '2027-02-30'),
+    'too long': xml.replace('PO-4711', 'x'.repeat(101)),
+    'valid XML': xml.replace('?>', '?><!DOCTYPE Invoice [<!ENTITY a "b">]>')
+  }
+  for (const [text, file] of Object.entries(cases)) {
+    const { status, data } = await importFile(file)
+    assert.equal(status, 400, text)
+    assert.ok(data.error.message.includes(text), `${text}: ${data.error.message}`)
+  }
+  assert.equal((await GET(`${API}/Invoices?$count=true`)).data.value.length, value.length, 'nothing was saved')
+})
+
 test('a reset removes changes, open drafts and extra invoices', async () => {
-  await POST(`${API}/resetDemoData`, {})
-  const { ID } = await byNumber('RE-2027-0002')
+  const { ID } = await byNumber('RE-2027-0004')
   await POST(`${one(ID)}/CockpitService.draftEdit`, { PreserveChanges: false })
   await POST(`${API}/Invoices`, {})
   assert.ok((await GET(`${API}/Invoices?$filter=IsActiveEntity eq false`)).data.value.length >= 2)
 
-  assert.equal((await POST(`${API}/resetDemoData`, {})).status, 204)
+  assert.equal((await POST('/auth/demo/reset', {})).status, 200)
   assert.equal((await GET(`${API}/Invoices?$filter=IsActiveEntity eq false`)).data.value.length, 0)
   const { data } = await GET(`${API}/Invoices`)
   assert.equal(data.value.length, 17)

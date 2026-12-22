@@ -1,46 +1,106 @@
 const cds = require('@sap/cds')
 const { validate } = require('./lib/rule-engine')
 const { calculate } = require('./lib/amounts')
+const { listChanges } = require('./lib/changes')
 const { toXRechnung } = require('./lib/xrechnung')
+const { fromXRechnung, ImportError } = require('./lib/xrechnung-reader')
 const invoices = require('./lib/repository')
 const samples = require('../samples/invoices.json')
 
+const MAX_INVOICES = 500 // per workspace, so that one user cannot fill the database
+
 const today = () => new Date().toISOString().slice(0, 10)
+const workspaceOf = req => req.user.attr.workspace
 
 module.exports = class CockpitService extends cds.ApplicationService {
   init() {
-    const { Invoices, InvoiceLines, VatTotals, Messages } = this.entities
+    const { Invoices, InvoiceLines, Me } = this.entities
 
     /** Loads the invoice an action was called for. */
     const load = async req => {
       const { ID, IsActiveEntity } = req.params.at(-1)
       if (String(IsActiveEntity) === 'false') return req.reject(409, 'SAVE_FIRST')
-      return (await invoices.readInvoice(ID)) ?? req.reject(404, 'INVOICE_NOT_FOUND')
+      return (await invoices.readInvoice(ID, workspaceOf(req))) ?? req.reject(404, 'INVOICE_NOT_FOUND')
     }
     const refuseExported = (req, invoice) => {
       if (invoice?.status === 'EXPORTED') req.reject(409, 'INVOICE_LOCKED')
     }
+    const refuseWhenFull = async req => {
+      if (await invoices.countInvoices(workspaceOf(req)) >= MAX_INVOICES) req.reject(409, 'WORKSPACE_FULL', [MAX_INVOICES])
+    }
+    const remember = (req, invoice, event, changes) => invoices.addHistory(invoice, req.user.id, event, changes)
     const result = ID => this.read(Invoices).where({ ID, IsActiveEntity: true }).then(rows => rows[0])
+
+    /** Runs the rules on an invoice and saves the outcome. */
+    const check = async (req, invoice) => {
+      const { status, messages } = validate(invoice, { invoiceNoIsTaken: await invoices.isInvoiceNoTaken(invoice) })
+      await invoices.replaceMessages(invoice.ID, messages)
+      await invoices.updateHeader(invoice.ID, { status_code: status })
+      await remember(req, invoice, 'CHECKED', [{ field: 'status', oldValue: invoice.status, newValue: status }])
+    }
+
+    // ---- Who may do what ----------------------------------------------------------------
+
+    this.on('READ', Me, req => ({ id: req.user.id, readOnly: !req.user.is('clerk') }))
+
+    // An auditor sees no buttons that change something.
+    this.after('READ', [Invoices, Invoices.drafts], (rows, req) => {
+      if (req.user.is('clerk')) return
+      for (const row of [rows].flat()) {
+        if (!row) continue
+        if ('canCheck' in row) row.canCheck = false
+        if ('canExport' in row) row.canExport = false
+        if ('canCorrect' in row) row.canCorrect = false
+        if ('isLocked' in row) row.isLocked = true
+      }
+    })
 
     // ---- Saving -------------------------------------------------------------------------
 
-    this.before('NEW', Invoices.drafts, req => {
+    this.before('NEW', Invoices.drafts, async req => {
+      await refuseWhenFull(req)
       const { seller } = samples[0] // the demo company is the default seller
       for (const [field, value] of Object.entries(seller)) req.data[`seller_${field}`] ??= value
       req.data.issueDate ??= today()
+      req.data.workspace = workspaceOf(req)
     })
 
     this.before(['EDIT', 'UPDATE', 'DELETE'], Invoices, async req => {
       const { ID } = req.params.at(-1) ?? req.data
-      refuseExported(req, await invoices.readInvoice(ID))
+      const invoice = await invoices.readInvoice(ID, workspaceOf(req))
+      if (!invoice) req.reject(404, 'INVOICE_NOT_FOUND')
+      refuseExported(req, invoice)
     })
 
     // Every saved change makes the last check worthless.
     this.before(['CREATE', 'UPDATE'], Invoices, req => {
+      req.data.workspace = workspaceOf(req)
       req.data.status_code = 'NEW'
       req.data.messages = []
       req.data.lines?.sort((a, b) => (a.lineNo ?? Infinity) - (b.lineNo ?? Infinity))
         .forEach((line, index) => { line.lineNo = index + 1 })
+    })
+
+    this.on('CREATE', Invoices, async (req, next) => {
+      await refuseWhenFull(req)
+      const created = await next()
+      await remember(req, req.data, 'CREATED')
+      return created
+    })
+
+    this.on('UPDATE', Invoices, async (req, next) => {
+      const ID = req.params.at(-1)?.ID ?? req.data.ID
+      const before = await invoices.readInvoice(ID, workspaceOf(req))
+      const updated = await next()
+      const after = await invoices.readInvoice(ID, workspaceOf(req))
+      await remember(req, after, 'CHANGED', listChanges(before, after))
+      return updated
+    })
+
+    this.on('DELETE', Invoices, async (req, next) => {
+      const invoice = await invoices.readInvoice(req.params.at(-1)?.ID ?? req.data.ID, workspaceOf(req))
+      await next()
+      await remember(req, invoice, 'DELETED')
     })
 
     // Lines may only change together with their invoice, otherwise the checks above are skipped.
@@ -51,18 +111,18 @@ module.exports = class CockpitService extends cds.ApplicationService {
     this.on('validate', Invoices, async req => {
       const invoice = await load(req)
       refuseExported(req, invoice)
-      const { status, messages } = validate(invoice, { invoiceNoIsTaken: await invoices.isInvoiceNoTaken(invoice) })
-      await invoices.replaceMessages(invoice.ID, messages)
-      await invoices.updateHeader(invoice.ID, { status_code: status })
+      await check(req, invoice)
       return result(invoice.ID)
     })
 
     this.on('recalculate', Invoices, async req => {
       const invoice = await load(req)
       refuseExported(req, invoice)
-      await invoices.saveAmounts(invoice.ID, calculate(invoice))
+      const amounts = calculate(invoice)
+      await invoices.saveAmounts(invoice.ID, amounts)
       await invoices.replaceMessages(invoice.ID, [])
       await invoices.updateHeader(invoice.ID, { status_code: 'NEW' })
+      await remember(req, invoice, 'CALCULATED', [{ field: 'grossTotal', oldValue: invoice.grossTotal, newValue: amounts.grossTotal }])
       return result(invoice.ID)
     })
 
@@ -72,33 +132,65 @@ module.exports = class CockpitService extends cds.ApplicationService {
       if (invoice.status !== 'READY') return req.reject(409, 'NOT_READY')
       // Another invoice may have taken the number since the last check.
       if (await invoices.isInvoiceNoTaken(invoice)) return req.reject(409, 'CHECK_AGAIN')
+      const xmlFileName = `${invoice.invoiceNo.replace(/[^\w-]+/g, '_')}.xml`
       await invoices.updateHeader(invoice.ID, {
         xmlFile: Buffer.from(toXRechnung(invoice), 'utf8'),
-        xmlFileName: `${invoice.invoiceNo.replace(/[^\w-]+/g, '_')}.xml`,
+        xmlFileName,
         exportedAt: new Date().toISOString(),
         status_code: 'EXPORTED'
       })
+      await remember(req, invoice, 'EXPORTED', [{ field: 'xmlFile', newValue: xmlFileName }])
       return result(invoice.ID)
     })
 
     this.on('createCorrection', Invoices, async req => {
       const original = await load(req)
       if (original.status !== 'EXPORTED') return req.reject(409, 'NOT_EXPORTED')
-      const correction = { ...original, typeCode: '384', precedingInvoiceNo: original.invoiceNo, issueDate: today() }
+      await refuseWhenFull(req)
+      const correction = {
+        ...original, ID: null, typeCode: '384', precedingInvoiceNo: original.invoiceNo, issueDate: today()
+      }
       for (let n = 1; ; n++) {
         correction.invoiceNo = `${original.invoiceNo.slice(0, 26)}-K${n}`
         if (!(await invoices.isInvoiceNoTaken(correction))) break
       }
-      return result(await invoices.createInvoice(correction))
+      const [ID] = await invoices.createInvoices([correction], workspaceOf(req))
+      await remember(req, { ...correction, ID }, 'CREATED', [{ field: 'precedingInvoiceNo', newValue: original.invoiceNo }])
+      return result(ID)
     })
 
-    this.on('resetDemoData', async () => {
-      await invoices.deleteAll()
-      const drafts = [Messages, VatTotals, InvoiceLines, Invoices].map(entity => entity.drafts)
-      for (const entity of [...drafts, 'DRAFT.DraftAdministrativeData']) await cds.ql.DELETE.from(entity)
-      for (const sample of samples) await invoices.createInvoice(sample)
+    this.on('importXRechnung', async req => {
+      await refuseWhenFull(req)
+      let imported
+      try {
+        imported = fromXRechnung(req.data.xml)
+      } catch (error) {
+        if (error instanceof ImportError) return req.reject(400, error.code, error.args)
+        throw error
+      }
+      const units = Object.values(InvoiceLines.elements.unitCode.enum).map(unit => unit.val)
+      const unknown = imported.lines.find(({ unitCode }) => unitCode !== null && !units.includes(unitCode))
+      if (unknown) return req.reject(400, 'IMPORT_NOT_SUPPORTED', [`unit ${unknown.unitCode.slice(0, 10)}`])
+      const tooLong = findTooLong(imported, Invoices, InvoiceLines)
+      if (tooLong) return req.reject(400, 'IMPORT_TOO_LONG', [tooLong])
+
+      const [ID] = await invoices.createInvoices([imported], workspaceOf(req))
+      const invoice = await invoices.readInvoice(ID, workspaceOf(req))
+      await remember(req, invoice, 'IMPORTED')
+      await check(req, invoice)
+      return result(ID)
     })
 
     return super.init()
   }
+}
+
+/** Returns the name of the first text that does not fit into its database column. */
+function findTooLong({ seller, buyer, lines, vatTotals, ...header }, Invoices, InvoiceLines) {
+  const find = (data, elements, prefix = '') => Object.keys(data).find(field =>
+    typeof data[field] === 'string' && data[field].length > (elements[prefix + field]?.length ?? Infinity))
+  return find(header, Invoices.elements)
+    ?? find(seller, Invoices.elements, 'seller_')
+    ?? find(buyer, Invoices.elements, 'buyer_')
+    ?? lines.map(line => find(line, InvoiceLines.elements)).find(Boolean)
 }

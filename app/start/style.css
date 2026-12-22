@@ -1,0 +1,23 @@
+:root { --blue: #0064d9; --text: #1d2d3e; }
+
+/* Start page */
+.start { margin: 0; font: 1rem/1.5 system-ui, sans-serif; color: var(--text); background: #f5f6f7; }
+.start main { max-width: 42rem; margin: 0 auto; padding: 3rem 1.25rem; }
+.start h1 { margin: 0 0 .5rem; line-height: 1.2; }
+.start a { color: var(--blue); }
+.start button { padding: .6rem 1.1rem; border: 1px solid var(--blue); border-radius: .5rem; color: var(--blue); background: #fff; font: inherit; cursor: pointer; }
+.start button.main { background: var(--blue); color: #fff; }
+.start button:disabled { opacity: .6; cursor: wait; }
+.start .buttons { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0 .5rem; }
+.start .note { padding: .75rem 1rem; border-left: 4px solid #e76500; background: #fff; }
+.start label { display: block; margin: .75rem 0; }
+.start input { display: block; width: 100%; max-width: 20rem; box-sizing: border-box; padding: .5rem; border: 1px solid #556b82; border-radius: .25rem; font: inherit; }
+.start [role=status] { min-height: 1.5rem; }
+.start summary { cursor: pointer; }
+
+/* Bar above the invoice screens */
+.app { margin: 0; }
+.app .bar { display: flex; align-items: center; gap: 1rem; box-sizing: border-box; height: 3rem; padding: 0 1rem; overflow-x: auto; white-space: nowrap; font: .875rem/1.4 system-ui, sans-serif; color: var(--text); background: #fff; border-bottom: 1px solid #d9d9d9; }
+.app .bar a { margin-right: auto; font-weight: 600; color: inherit; text-decoration: none; }
+.app .bar button { padding: .25rem .6rem; border: 1px solid #bcc3ca; border-radius: .4rem; color: var(--blue); background: #fff; font: inherit; cursor: pointer; }
+.app .screens { height: calc(100vh - 3rem); }
