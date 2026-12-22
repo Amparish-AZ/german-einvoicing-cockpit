@@ -1,0 +1,38 @@
+@font-face { font-family: Outfit; src: url(/site/fonts/outfit.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Inter; src: url(/site/fonts/inter.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { --yellow: #ffd21f; --ink: #0d1b3e; --blue: #0a4dff; --green: #0b7a3b; }
+[hidden] { display: none !important; }
+
+/* Bar and guide above the invoice screens */
+.app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; font: .9375rem/1.4 Inter, system-ui, sans-serif; color: var(--ink); }
+.app .screens { flex: 1; min-height: 0; position: relative; }
+.app .screen { position: absolute; inset: 0; }
+.bar { display: flex; align-items: center; gap: .6rem; padding: .6rem 1rem; color: #fff; background: var(--ink); white-space: nowrap; }
+.bar a { display: flex; align-items: center; gap: .6rem; margin-right: auto; color: inherit; font: 700 1.1rem Outfit, system-ui, sans-serif; text-decoration: none; }
+.bar button { padding: .4rem .9rem; border: 1px solid #7583a8; border-radius: 99rem; color: #fff; background: none; font: inherit; font-size: .875rem; cursor: pointer; }
+.bar button:hover { color: var(--ink); background: #fff; }
+.bar :focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.guide { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.75rem; padding: .9rem 1rem; background: var(--yellow); }
+.guide .text { flex: 1 1 20rem; }
+.guide .text strong { display: block; font: 700 1.25rem/1.25 Outfit, system-ui, sans-serif; }
+.guide .progress { display: flex; gap: .4rem; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.guide .progress:empty, .guide .links:empty { display: none; }
+.guide .progress li { padding: .35rem .9rem; border-radius: 99rem; background: #fff; counter-increment: step; transition: background .3s, color .3s; }
+.guide .progress li::before { content: counter(step) ". "; }
+.guide .progress .now { background: var(--ink); color: #fff; font-weight: 600; }
+.guide .progress .done { color: var(--green); font-weight: 600; }
+.guide .progress .done::before { content: "✓ "; }
+.guide .links { display: flex; flex-wrap: wrap; gap: .5rem; }
+.guide .links a { padding: .6rem 1.2rem; border: 2px solid var(--ink); border-radius: 99rem; color: var(--ink); font-weight: 600; text-decoration: none; }
+.guide .links a:first-child { border-color: var(--blue); background: var(--blue); color: #fff; }
+.guide-mark { outline: 3px solid var(--blue) !important; outline-offset: 2px; border-radius: .4rem; box-shadow: 0 0 0 9px var(--yellow); animation: guide-pulse 1.4s ease-in-out infinite; }
+@keyframes guide-pulse { 50% { box-shadow: 0 0 0 5px var(--yellow); } }
+@media (prefers-reduced-motion: reduce) { .guide-mark { animation: none; } }
+@media (max-width: 40rem) {
+  #who { display: none; }
+  .bar { flex-wrap: wrap; gap: .4rem; padding: .5rem .75rem; }
+  .bar a { width: 100%; }
+  .bar button { font-size: .8rem; }
+  .guide { padding: .5rem .75rem; }
+  .guide .progress { font-size: .8rem; }
+}

@@ -5,12 +5,16 @@ const TEXTS = {
   de: { you: 'Ihre Rolle', clerk: 'Sachbearbeitung', auditor: 'Prüfung (nur lesen)', viewAs: 'Ansehen als', language: 'English', logout: 'Verlassen' }
 }
 const texts = TEXTS[language]
+const home = `/${language}/`
 const byId = id => document.getElementById(id)
 const post = (path, data = {}) => fetch(path, {
   method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
 })
 
 document.documentElement.lang = language
+document.querySelector('.bar a').href = home
+// Fingers need larger buttons and fields than a mouse.
+if (matchMedia('(pointer: coarse)').matches) document.body.classList.replace('sapUiSizeCompact', 'sapUiSizeCozy')
 byId('switch-language').textContent = texts.language
 byId('switch-language').addEventListener('click', () => {
   const url = new URL(location.href)
@@ -20,12 +24,12 @@ byId('switch-language').addEventListener('click', () => {
 byId('logout').textContent = texts.logout
 byId('logout').addEventListener('click', async () => {
   await post('/auth/logout')
-  location.assign('/')
+  location.assign(home)
 })
 
 async function showUser() {
   const user = await (await fetch('/auth/me')).json()
-  if (!user.role) return location.assign('/')
+  if (!user.role) return location.assign(home)
   byId('who').textContent = `${user.demo ? texts.you : user.id}: ${texts[user.role]}`
   if (!user.demo) return
   const other = user.role === 'clerk' ? 'auditor' : 'clerk'

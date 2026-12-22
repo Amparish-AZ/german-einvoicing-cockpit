@@ -1,0 +1,65 @@
+<!-- Why e-invoices: what changes in Germany | What a German e-invoice is, who must send one and from when, and what this app is for. -->
+<section class="band blue">
+  <div class="split">
+    <h1>A PDF is no longer enough</h1>
+    <div>
+      <p class="lead">When a German company sends an invoice to another German company, it will soon have to be an e-invoice:
+        a file with data that software can read by itself.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>The same invoice, for a person and for a computer</h2>
+  <div class="split gap">
+    <figure>
+      <figcaption>What a person reads</figcaption>
+      <div class="sheet">
+        <strong>Muster Maschinen GmbH</strong><br>70173 Stuttgart<br><br>
+        Contact: Erika Mustermann<br>Phone: +49 711 123456<br><br>
+        <strong>Total: 1,404.00 EUR</strong>
+      </div>
+    </figure>
+    <figure>
+      <figcaption>What a computer reads (shortened)</figcaption>
+      <pre class="code" tabindex="0">&lt;RegistrationName&gt;<b>Muster Maschinen GmbH</b>
+&lt;PostalZone&gt;<b>70173</b>  &lt;CityName&gt;<b>Stuttgart</b>
+
+&lt;Contact&gt;
+  &lt;Name&gt;<b>Erika Mustermann</b>
+  &lt;Telephone&gt;<b>+49 711 123456</b>
+
+&lt;PayableAmount currencyID="EUR"&gt;<b>1404.00</b></pre>
+    </figure>
+  </div>
+  <p class="gap">A person can guess what is missing. A computer cannot. If a required field is empty or a sum is wrong, the
+    receiving software can reject the file, and the money comes later.</p>
+</section>
+
+<section class="band pale">
+  <h2>Who must send e-invoices, and from when</h2>
+  <ol class="time">
+    <li><strong>2025</strong><p>Every company must be able to receive e-invoices. This has applied since 1 January 2025.</p></li>
+    <li class="now"><strong>2027</strong><p>Companies with more than 800,000 euros turnover in the year before must send them.</p></li>
+    <li><strong>2028</strong><p>All other companies follow.</p></li>
+  </ol>
+  <p class="gap">This is about sales between companies in Germany. Invoices to private customers, invoices up to 250 euros,
+    and invoices from small businesses without VAT (<i lang="de">Kleinunternehmer</i>) are among the exceptions.</p>
+  <p class="source">Short summary, not tax advice. Source:
+    <a href="https://www.frankfurt-main.ihk.de/recht/uebersicht-alle-rechtsthemen/steuerrecht/umsatzsteuer-national/e-rechnungspflicht-ab-2025-6055774">Frankfurt Chamber of Commerce and Industry (in German)</a>, December 2026.</p>
+</section>
+
+<section class="band dark">
+  <div class="split">
+    <div>
+      <h2>What this app is for</h2>
+      <p class="lead">It checks an invoice before it is sent, so that the mistake is found in your office and not by your customer.</p>
+      <p class="buttons"><button type="button" class="main" data-demo>Start the demo</button></p>
+    </div>
+    <ul class="plain lead">
+      <li>The accounts clerk finds and fixes mistakes without knowing the technical format.</li>
+      <li>The auditor sees who changed what, and when, and cannot change anything.</li>
+      <li>The customer receives a file that their software accepts.</li>
+    </ul>
+  </div>
+</section>

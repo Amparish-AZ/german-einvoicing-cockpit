@@ -1,0 +1,40 @@
+<!-- Über das Projekt: gebaut mit SAP CAP, Fiori und ABAP | Wie E-Rechnung Cockpit gebaut und getestet ist und was es nicht kann. -->
+<section class="band yellow">
+  <div class="split">
+    <h1>Ein Portfolio-Projekt, gebaut mit SAP-Technologie</h1>
+    <div>
+      <p class="lead">E-Rechnung Cockpit ist ein Lernprojekt. Es löst eine echte Aufgabe aus der deutschen Buchhaltung mit den
+        Werkzeugen, die SAP-Teams verwenden. Alle Unternehmen und Rechnungen darin sind erfunden.</p>
+      <p class="buttons"><a class="button main" href="https://github.com/Amparish-AZ/german-einvoicing-cockpit">Code auf GitHub ansehen</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="band dark">
+  <h2>Der Weg einer Rechnung durch die App</h2>
+  <ol class="parts">
+    <li><strong>Oberfläche</strong>SAP Fiori elements. Annotationen beschreiben die Seiten, mit sehr wenig eigenem Code.</li>
+    <li><strong>Service</strong>SAP CAP auf Node.js mit OData V4. Er speichert Entwürfe und regelt, wer was darf.</li>
+    <li><strong>Regeln</strong>{{ruleCount}} Prüfungen in JavaScript und dieselben Prüfungen noch einmal als ABAP-Klassen.</li>
+    <li><strong>Datei</strong>XRechnung 3.0 als XML. Ein Import liest solche Dateien wieder ein.</li>
+  </ol>
+</section>
+
+<section class="band">
+  <h2>Wie es getestet ist</h2>
+  <dl class="list">
+    <div><dt>Offizieller Validator</dt><dd>Der quelloffene KoSIT-Validator prüft Dateien gegen die offiziellen Regeln der XRechnung. Er akzeptiert alle 12 Rechnungen, die die Tests exportieren.</dd></div>
+    <div><dt>ABAP und JavaScript stimmen überein</dt><dd>Die Tests geben beiden Fassungen der Regeln dieselben Rechnungen, darunter 300 zufällige, und vergleichen jede Meldung.</dd></div>
+    <div><dt>Jede Änderung auf GitHub</dt><dd>Nach jeder Änderung laufen die Tests für Regeln, Service, Zugriffsrechte, ABAP-Klassen und Validator erneut.</dd></div>
+    <div><dt>Zugriff und Sicherheit</dt><dd>Eigene Tests versuchen, Rechnungen anderer Besucher zu lesen oder zu ändern und in der Prüfrolle Daten zu ändern. Die App lehnt das ab.</dd></div>
+  </dl>
+</section>
+
+<section class="band pale">
+  <h2>Was es nicht kann</h2>
+  <ul class="plain lead">
+    <li>Es ist nicht für echte Rechnungen gedacht und ersetzt keine Steuerberatung.</li>
+    <li>Es verschickt keine Dateien an Kunden und ist nicht mit einem SAP-System verbunden.</li>
+    <li>Es deckt normale Umsätze in Deutschland mit 19, 7 oder 0 Prozent Umsatzsteuer ab, keine Sonderfälle wie Auslandsgeschäfte.</li>
+  </ul>
+</section>

@@ -85,7 +85,7 @@ There is almost no screen code. The annotations describe **what** to show, and F
 
 The same annotations exist in ABAP RAP, so this knowledge carries over to stage 3.
 
-The guide above the screens is in `app/start/guide.js`. `nextStep` looks at the status and the first message of the open
+The guide above the screens is in `app/guide/guide.js`. `nextStep` looks at the status and the first message of the open
 invoice and returns what to say and which button to mark. It only reads data, so the screens work the same without it.
 
 ## 8. The rules in ABAP: `abap/src/`

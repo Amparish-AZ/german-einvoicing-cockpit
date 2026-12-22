@@ -34,7 +34,7 @@ test('without a session every request is refused', async () => {
     assert.equal((await nobody('get', API + path)).status, 401, path)
   }
   assert.equal((await nobody('post', `${API}/importXRechnung`, { xml: '<a/>' })).status, 401)
-  assert.equal(new URL((await nobody('get', '/invoices/webapp/index.html')).url).pathname, '/', 'the screens lead to the start page')
+  assert.equal(new URL((await nobody('get', '/invoices/webapp/index.html')).url).pathname, '/en/', 'the screens lead to the home page')
 })
 
 test('a changed or expired cookie is refused', async () => {
@@ -165,6 +165,21 @@ test('pages are sent with security headers', async () => {
   assert.match(headers['content-security-policy'], /script-src 'self' https:\/\/ui5\.sap\.com 'unsafe-eval';/)
   assert.equal(headers['x-content-type-options'], 'nosniff')
   assert.equal(headers['x-powered-by'], undefined)
+})
+
+test('the website answers in both languages', async () => {
+  const visitor = as('')
+  const { rules } = require('../srv/lib/rule-engine')
+  for (const page of ['', 'why', 'how-it-works', 'features', 'about', 'sign-in']) {
+    for (const language of ['en', 'de']) {
+      const { status, data } = await visitor('get', `/${language}/${page}`)
+      assert.equal(status, 200, `${language}/${page}`)
+      assert.match(data, new RegExp(`<html lang="${language}">`))
+      assert.doesNotMatch(data, /{{/, 'every placeholder is filled')
+    }
+  }
+  assert.match((await visitor('get', '/en/features')).data, new RegExp(`<strong>${rules.length}</strong>`))
+  assert.equal((await visitor('get', '/en/unknown')).status, 404)
 })
 
 test('demo data is deleted after seven days, real data never', async () => {
